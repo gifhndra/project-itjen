@@ -9,7 +9,8 @@
     "build": "node scripts/run.js check && node scripts/run.js build",
     "preview": "node scripts/run.js preview",
     "check": "node scripts/run.js check",
-    "foto": "node scripts/proses-foto.mjs"
+    "foto": "node scripts/proses-foto.mjs",
+    "deploy": "update-web.bat"
   },
   "dependencies": {
     "astro": "^5.4.2"

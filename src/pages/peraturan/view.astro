@@ -342,6 +342,8 @@ import peraturanList from '../../data/peraturan.json';
       let renderedPages = new Set();
       let activeRenderTasks: any[] = [];
       let basePageWidth = 800;
+      let currentSessionId = 0;
+      let isPdfLoaded = false;
 
       const viewport = document.getElementById('pdf-viewport');
       const pagesContainer = document.getElementById('pages-container');
@@ -412,6 +414,17 @@ import peraturanList from '../../data/peraturan.json';
       }
 
       async function loadPdf() {
+        if (isPdfLoaded) return;
+        isPdfLoaded = true;
+        const sessionId = ++currentSessionId;
+
+        // Reset state & bersihkan tugas render sebelumnya
+        renderedPages.clear();
+        for (const task of activeRenderTasks) {
+          try { task.cancel(); } catch (e) {}
+        }
+        activeRenderTasks = [];
+
         const id = getDocIdFromUrl();
         const list = (window as any).__PERATURAN_DB__ || [];
         targetDoc = list.find((p: any) => p.id === id) || list[0];
@@ -460,6 +473,7 @@ import peraturanList from '../../data/peraturan.json';
           const pdfjs = (window as any).pdfjsLib;
           const loadingTask = pdfjs.getDocument(pdfData);
           const pdfDoc = await loadingTask.promise;
+          if (sessionId !== currentSessionId) return;
           activePdfDoc = pdfDoc;
 
           const numPages = pdfDoc.numPages;
@@ -501,10 +515,12 @@ import peraturanList from '../../data/peraturan.json';
           }
 
           async function renderPage(p: number) {
-            if (renderedPages.has(p)) return;
+            if (renderedPages.has(p) || sessionId !== currentSessionId) return;
             renderedPages.add(p);
 
             const page = await pdfDoc.getPage(p);
+            if (sessionId !== currentSessionId) return;
+
             const canvas = document.getElementById(`canvas-page-${p}`) as HTMLCanvasElement;
             if (!canvas) return;
 
@@ -521,6 +537,10 @@ import peraturanList from '../../data/peraturan.json';
             const ctx = canvas.getContext('2d');
             if (ctx) {
               ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+              // Cat putih dasar agar latar belakang kertas selalu putih bersih (anti-gelap)
+              ctx.fillStyle = '#ffffff';
+              ctx.fillRect(0, 0, viewportObj.width, viewportObj.height);
+
               const task = page.render({
                 canvasContext: ctx,
                 viewport: viewportObj
@@ -586,10 +606,12 @@ import peraturanList from '../../data/peraturan.json';
 
           // 3. Render sisa halaman bertahap di background tanpa menggeser scroll
           for (let p = 2; p <= numPages; p++) {
+            if (sessionId !== currentSessionId) break;
             await renderPage(p);
           }
 
         } catch (err: any) {
+          if (sessionId !== currentSessionId) return;
           if (loadingState) loadingState.style.display = 'flex';
           if (loadingText) {
             loadingText.innerHTML = `
@@ -626,6 +648,8 @@ import peraturanList from '../../data/peraturan.json';
                 const ctx = canvas.getContext('2d');
                 if (ctx) {
                   ctx.setTransform(pr, 0, 0, pr, 0, 0);
+                  ctx.fillStyle = '#ffffff';
+                  ctx.fillRect(0, 0, vp.width, vp.height);
                   page.render({ canvasContext: ctx, viewport: vp });
                 }
               });
@@ -647,9 +671,10 @@ import peraturanList from '../../data/peraturan.json';
         btnDownload.addEventListener('click', triggerDownload);
       }
 
-      // Mulai inisialisasi dokumen
-      document.addEventListener('DOMContentLoaded', loadPdf);
-      if (document.readyState === 'complete' || document.readyState === 'interactive') {
+      // Mulai inisialisasi dokumen sekali saja (anti-duplicate call)
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', loadPdf, { once: true });
+      } else {
         loadPdf();
       }
     </script>
