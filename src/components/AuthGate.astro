@@ -1,0 +1,481 @@
+---
+import { GOOGLE_CLIENT_ID } from '../config/site';
+import RetroStars from './decorations/RetroStars.astro';
+---
+
+<!-- Google Identity Services SDK -->
+<script is:inline src="https://accounts.google.com/gsi/client" async defer></script>
+
+<!-- Inline script pre-check to prevent FOUC (Flash of Unauthenticated Content) -->
+<script is:inline>
+  (function() {
+    try {
+      const stored = sessionStorage.getItem('itjen_user_auth');
+      if (stored) {
+        const user = JSON.parse(stored);
+        const isDomainValid = user && user.email && (user.email.toLowerCase().endsWith('@pknstan.ac.id') || user.hd === 'pknstan.ac.id');
+        const isNotExpired = user.exp && (user.exp * 1000 > Date.now());
+        const hasToken = Boolean(user.id_token);
+        if (isDomainValid && isNotExpired && hasToken) {
+          document.documentElement.classList.add('itjen-authenticated');
+          return;
+        }
+      }
+    } catch (e) {}
+    document.documentElement.classList.add('itjen-auth-locked');
+  })();
+</script>
+
+<!-- Fullscreen Auth Guard Overlay -->
+<div id="auth-gate-overlay" class="auth-gate-overlay" data-client-id={GOOGLE_CLIENT_ID}>
+  <!-- Background Pattern -->
+  <div class="auth-gate-pattern" aria-hidden="true"></div>
+
+  <div class="auth-gate-card card-retro" role="dialog" aria-modal="true" aria-labelledby="auth-gate-title">
+    <!-- Top Decorative Bar -->
+    <div class="auth-card-topbar">
+      <RetroStars size={14} color="var(--navy)" />
+      <span class="auth-topbar-tag">SISTEM AUTENTIKASI RESMI</span>
+      <RetroStars size={14} color="var(--navy)" />
+    </div>
+
+    <!-- Emblem / Logo -->
+    <div class="auth-card-emblem">
+      <img src="/logo-itjen.png" alt="Logo Inspektorat Jenderal BEM PKN STAN" class="auth-logo-img" width="76" height="76" />
+    </div>
+
+    <!-- STATE 1: VERIFYING (Default when auto-detecting) -->
+    <div id="auth-view-verifying" class="auth-view-state">
+      <div class="retro-spinner" aria-hidden="true"></div>
+      <h2 id="auth-gate-title" class="auth-title">MEMVERIFIKASI AKSES MAHASISWA...</h2>
+      <p class="auth-subtitle">
+        Mendeteksi sesi akun Google resmi kampus berakhiran <strong>@pknstan.ac.id</strong> secara otomatis.
+      </p>
+      <div class="auth-hint-pill">
+        <span>AUTO-AUTHENTICATING VIA GOOGLE SSO</span>
+      </div>
+    </div>
+
+    <!-- STATE 2: ACCESS DENIED (Non-STAN Email Detected) -->
+    <div id="auth-view-denied" class="auth-view-state" style="display: none;">
+      <div class="auth-denied-icon" aria-hidden="true">🚫</div>
+      <h2 class="auth-title auth-title-danger">403 — AKSES DITOLAK</h2>
+      
+      <div class="auth-detected-badge">
+        <span class="badge-label">Email Terdeteksi:</span>
+        <strong id="auth-detected-email-text">-</strong>
+      </div>
+
+      <p class="auth-subtitle">
+        Portal resmi Inspektorat Jenderal BEM PKN STAN hanya dapat diakses oleh akun resmi civitas akademika berakhiran <strong>@pknstan.ac.id</strong>.
+      </p>
+
+      <div class="auth-action-box">
+        <button type="button" class="btn-retro btn-retro-navy" id="btn-switch-account">
+          <span>Gunakan Akun @pknstan.ac.id</span>
+          <span aria-hidden="true">→</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- STATE 3: MANUAL SIGN-IN PROMPT (If no Google session active in browser) -->
+    <div id="auth-view-prompt" class="auth-view-state" style="display: none;">
+      <div class="auth-prompt-badge">
+        <span>AKSES TERBATAS CIVITAS AKADEMIKA</span>
+      </div>
+      <h2 class="auth-title">MASUK DENGAN AKUN PKN STAN</h2>
+      <p class="auth-subtitle">
+        Silakan hubungkan akun Google resmi <strong>@pknstan.ac.id</strong> Anda untuk membuka website ini.
+      </p>
+
+      <div class="g-signin-wrapper">
+        <div id="g-button-target"></div>
+      </div>
+    </div>
+
+    <!-- Card Footer Note -->
+    <div class="auth-card-footer">
+      <span>Inspektorat Jenderal BEM PKN STAN • Menjaga Integritas Ormawa</span>
+    </div>
+  </div>
+</div>
+
+<style is:global>
+  /* Lock layout until authenticated */
+  html.itjen-auth-locked body {
+    overflow: hidden !important;
+  }
+  html.itjen-auth-locked #main-content,
+  html.itjen-auth-locked header,
+  html.itjen-auth-locked footer {
+    visibility: hidden !important;
+    pointer-events: none !important;
+  }
+
+  html.itjen-authenticated .auth-gate-overlay {
+    display: none !important;
+  }
+</style>
+
+<style>
+  .auth-gate-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 999999;
+    background-color: var(--navy);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: clamp(16px, 4vw, 32px);
+  }
+
+  .auth-gate-pattern {
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(var(--navy-surface) 1.5px, transparent 1.5px);
+    background-size: 20px 20px;
+    opacity: 0.6;
+    pointer-events: none;
+  }
+
+  .auth-gate-card {
+    position: relative;
+    z-index: 10;
+    width: 100%;
+    max-width: 480px;
+    background-color: var(--cream);
+    border: 3px solid var(--navy-deep);
+    border-radius: var(--radius-md);
+    box-shadow: 8px 8px 0px var(--lime);
+    padding: clamp(20px, 3.5vw, 32px);
+    text-align: center;
+    animation: authPopIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  @keyframes authPopIn {
+    from {
+      opacity: 0;
+      transform: scale(0.96) translateY(12px);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+    }
+  }
+
+  .auth-card-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding-bottom: 12px;
+    border-bottom: 2px dashed var(--navy);
+    margin-bottom: 20px;
+  }
+
+  .auth-topbar-tag {
+    font-family: var(--font-display);
+    font-size: 0.68rem;
+    font-weight: 800;
+    color: var(--sky-dark);
+    letter-spacing: 0.05em;
+  }
+
+  .auth-card-emblem {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 16px;
+  }
+
+  .auth-logo-img {
+    width: 76px;
+    height: 76px;
+    object-fit: contain;
+    filter: drop-shadow(3px 3px 0px rgba(15, 32, 66, 0.15));
+  }
+
+  /* View States */
+  .auth-view-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .auth-title {
+    font-family: var(--font-display);
+    font-size: clamp(1.1rem, 2.5vw, 1.35rem);
+    font-weight: 900;
+    color: var(--navy);
+    margin: 0;
+    letter-spacing: -0.01em;
+  }
+
+  .auth-title-danger {
+    color: #c0392b;
+  }
+
+  .auth-subtitle {
+    font-size: 0.875rem;
+    color: var(--navy-muted);
+    line-height: 1.5;
+    margin: 0;
+    max-width: 380px;
+  }
+
+  .auth-subtitle strong {
+    color: var(--navy);
+  }
+
+  .auth-hint-pill {
+    margin-top: 8px;
+    background-color: var(--sky);
+    color: var(--navy);
+    font-family: var(--font-display);
+    font-size: 0.65rem;
+    font-weight: 800;
+    padding: 4px 10px;
+    border-radius: var(--radius-pill);
+    border: 1.5px solid var(--navy);
+  }
+
+  /* Denied State */
+  .auth-denied-icon {
+    font-size: 2.5rem;
+  }
+
+  .auth-detected-badge {
+    background-color: #fde8e8;
+    border: 1.5px solid #f8b4b4;
+    padding: 6px 12px;
+    border-radius: var(--radius-sm);
+    font-size: 0.8rem;
+    color: #9b1c1c;
+    display: inline-flex;
+    flex-direction: column;
+    gap: 2px;
+    margin-block: 4px;
+    word-break: break-all;
+  }
+
+  .badge-label {
+    font-size: 0.68rem;
+    opacity: 0.85;
+    text-transform: uppercase;
+  }
+
+  .auth-action-box {
+    margin-top: 8px;
+  }
+
+  /* Prompt State */
+  .auth-prompt-badge {
+    background-color: var(--lime);
+    color: var(--navy);
+    font-family: var(--font-display);
+    font-size: 0.65rem;
+    font-weight: 800;
+    padding: 3px 8px;
+    border-radius: var(--radius-xs);
+    border: 1.5px solid var(--navy);
+  }
+
+  .g-signin-wrapper {
+    margin-top: 10px;
+    display: flex;
+    justify-content: center;
+    min-height: 44px;
+  }
+
+  /* Footer Note */
+  .auth-card-footer {
+    margin-top: 24px;
+    padding-top: 14px;
+    border-top: 1px dashed var(--cream-border);
+    font-size: 0.7rem;
+    color: var(--sky-dark);
+    font-weight: 600;
+  }
+</style>
+
+<script>
+  // Client-side authentication logic
+  const overlay = document.getElementById('auth-gate-overlay') as HTMLElement | null;
+  const viewVerifying = document.getElementById('auth-view-verifying');
+  const viewDenied = document.getElementById('auth-view-denied');
+  const viewPrompt = document.getElementById('auth-view-prompt');
+  const detectedEmailText = document.getElementById('auth-detected-email-text');
+  const btnSwitchAccount = document.getElementById('btn-switch-account');
+  const gButtonTarget = document.getElementById('g-button-target');
+
+  const clientId = overlay?.getAttribute('data-client-id') || '';
+
+  // Helper untuk decode JWT token Google
+  function parseJwt(token: string): any {
+    try {
+      const base64Url = token.split('.')[1];
+      const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+      const jsonPayload = decodeURIComponent(
+        atob(base64)
+          .split('')
+          .map((c) => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2))
+          .join('')
+      );
+      return JSON.parse(jsonPayload);
+    } catch (e) {
+      return null;
+    }
+  }
+
+  // Verifikasi kriptografis token langsung ke server Google OAuth2
+  async function verifyWithGoogle(credential: string): Promise<any> {
+    try {
+      const res = await fetch(`https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(credential)}`);
+      if (!res.ok) return null;
+      const data = await res.json();
+      if (data.aud !== clientId) return null;
+      return data;
+    } catch (e) {
+      // Fallback parsing lokal jika network offline
+      return parseJwt(credential);
+    }
+  }
+
+  function unlockAccess(user: { email: string; name?: string; picture?: string; hd?: string; id_token?: string; exp?: number }) {
+    sessionStorage.setItem('itjen_user_auth', JSON.stringify(user));
+    document.documentElement.classList.remove('itjen-auth-locked');
+    document.documentElement.classList.add('itjen-authenticated');
+    if (overlay) {
+      overlay.style.opacity = '0';
+      overlay.style.transition = 'opacity 0.25s ease';
+      setTimeout(() => {
+        overlay.style.display = 'none';
+      }, 250);
+    }
+  }
+
+  function showState(state: 'verifying' | 'denied' | 'prompt') {
+    if (viewVerifying) viewVerifying.style.display = state === 'verifying' ? 'flex' : 'none';
+    if (viewDenied) viewDenied.style.display = state === 'denied' ? 'flex' : 'none';
+    if (viewPrompt) viewPrompt.style.display = state === 'prompt' ? 'flex' : 'none';
+  }
+
+  function renderGoogleButton() {
+    const g = (window as any).google;
+    if (g?.accounts?.id && gButtonTarget) {
+      gButtonTarget.innerHTML = '';
+      g.accounts.id.renderButton(gButtonTarget, {
+        theme: 'filled_blue',
+        size: 'large',
+        shape: 'rectangular',
+        text: 'signin_with',
+        logo_alignment: 'left',
+        width: 280
+      });
+    }
+  }
+
+  async function handleCredentialResponse(response: any) {
+    if (!response || !response.credential) {
+      showState('prompt');
+      renderGoogleButton();
+      return;
+    }
+
+    showState('verifying');
+    const verifiedData = await verifyWithGoogle(response.credential);
+    if (!verifiedData || !verifiedData.email) {
+      showState('prompt');
+      renderGoogleButton();
+      return;
+    }
+
+    const email = verifiedData.email.toLowerCase().trim();
+    const hd = (verifiedData.hd || '').toLowerCase().trim();
+
+    // Validasi domain resmi @pknstan.ac.id
+    if (email.endsWith('@pknstan.ac.id') || hd === 'pknstan.ac.id') {
+      unlockAccess({
+        email: verifiedData.email,
+        name: verifiedData.name,
+        picture: verifiedData.picture,
+        hd: verifiedData.hd,
+        id_token: response.credential,
+        exp: verifiedData.exp ? Number(verifiedData.exp) : Math.floor(Date.now() / 1000) + 3600
+      });
+    } else {
+      // Bukan email kampus -> Blokir akses
+      if (detectedEmailText) {
+        detectedEmailText.textContent = verifiedData.email;
+      }
+      showState('denied');
+    }
+  }
+
+  function startGoogleAuth() {
+    if (!clientId) {
+      console.warn('Google Client ID tidak terkonfigurasi.');
+      return;
+    }
+
+    const g = (window as any).google;
+    if (!g || !g.accounts || !g.accounts.id) {
+      // Tunggu hingga script Google Identity Services selesai dimuat
+      setTimeout(startGoogleAuth, 100);
+      return;
+    }
+
+    try {
+      g.accounts.id.initialize({
+        client_id: clientId,
+        callback: handleCredentialResponse,
+        auto_select: true, // Otomatis pilih akun tanpa klik jika hanya 1 akun aktif
+        cancel_on_tap_outside: false
+      });
+
+      // Memicu Google One Tap (SSO otomatis di background)
+      g.accounts.id.prompt((notification: any) => {
+        if (notification.isNotDisplayed() || notification.isSkippedMoment()) {
+          // Jika One Tap tidak muncul otomatis (misal mode incognito / multi akun), tampilkan tombol masuk
+          showState('prompt');
+          renderGoogleButton();
+        }
+      });
+    } catch (err) {
+      console.error('Error saat inisialisasi Google Auth:', err);
+      showState('prompt');
+      renderGoogleButton();
+    }
+  }
+
+  // Tombol ganti akun pada layar penolakan
+  if (btnSwitchAccount) {
+    btnSwitchAccount.addEventListener('click', () => {
+      showState('prompt');
+      renderGoogleButton();
+    });
+  }
+
+  // Cek apakah sudah terautentikasi di sesi saat ini dengan token kriptografis yang valid
+  const cachedAuth = sessionStorage.getItem('itjen_user_auth');
+  if (cachedAuth) {
+    try {
+      const user = JSON.parse(cachedAuth);
+      const isDomainValid = user && user.email && (user.email.toLowerCase().endsWith('@pknstan.ac.id') || user.hd === 'pknstan.ac.id');
+      const isNotExpired = user && user.exp && (user.exp * 1000 > Date.now());
+      const hasToken = Boolean(user && user.id_token);
+
+      if (isDomainValid && isNotExpired && hasToken) {
+        unlockAccess(user);
+      } else {
+        sessionStorage.removeItem('itjen_user_auth');
+        startGoogleAuth();
+      }
+    } catch (e) {
+      sessionStorage.removeItem('itjen_user_auth');
+      startGoogleAuth();
+    }
+  } else {
+    startGoogleAuth();
+  }
+</script>

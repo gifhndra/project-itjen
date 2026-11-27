@@ -1,0 +1,38 @@
+[
+  {
+    "id": "pic-kemenkeu",
+    "nama": "Kak Arvia",
+    "jabatan": "Kepala Biro Bagian Hukum Dan Kepatuhan Internal",
+    "pic": "PIC Kemenkeu (Kementerian Keuangan)",
+    "nomor": "6281200000001",
+    "pesanDefault": "Halo Kak Arvia, saya ingin berkonsultasi mengenai koordinasi dan pengawasan internal Kementerian Keuangan.",
+    "avatar": "AR"
+  },
+  {
+    "id": "pic-kominfo",
+    "nama": "Kak Arvia",
+    "jabatan": "Kepala Biro Bagian Hukum Dan Kepatuhan Internal",
+    "pic": "PIC Kominfo (Kementerian Kominfo)",
+    "nomor": "6281200000002",
+    "pesanDefault": "Halo Kak Arvia, saya ingin berkonsultasi mengenai koordinasi dan pengawasan internal Kementerian Kominfo.",
+    "avatar": "AR"
+  },
+  {
+    "id": "pic-kemensos",
+    "nama": "Kak Arvia",
+    "jabatan": "Kepala Biro Bagian Hukum Dan Kepatuhan Internal",
+    "pic": "PIC Kemensos (Kementerian Sosial)",
+    "nomor": "6281200000003",
+    "pesanDefault": "Halo Kak Arvia, saya ingin berkonsultasi mengenai koordinasi dan pengawasan internal Kementerian Sosial.",
+    "avatar": "AR"
+  },
+  {
+    "id": "pic-kempud",
+    "nama": "Kak Arvia",
+    "jabatan": "Kepala Biro Bagian Hukum Dan Kepatuhan Internal",
+    "pic": "PIC Kempud (Kementerian Kepemudaan)",
+    "nomor": "6281200000004",
+    "pesanDefault": "Halo Kak Arvia, saya ingin berkonsultasi mengenai koordinasi dan pengawasan internal Kementerian Kepemudaan.",
+    "avatar": "AR"
+  }
+]

@@ -1,0 +1,39 @@
+---
+interface Props {
+  size?: number;
+  color?: string;
+  class?: string;
+}
+
+const { size = 28, color = 'var(--lime)', class: className = '' } = Astro.props;
+---
+
+<svg
+  class={`retro-star ${className}`}
+  width={size}
+  height={size}
+  viewBox="0 0 24 24"
+  fill="none"
+  xmlns="http://www.w3.org/2000/svg"
+  aria-hidden="true"
+>
+  <!-- 4-point contour star -->
+  <path
+    d="M12 0C12 7 7 12 0 12C7 12 12 17 12 24C12 17 17 12 24 12C17 12 12 7 12 0Z"
+    fill={color}
+    stroke="var(--navy)"
+    stroke-width="1.5"
+  />
+  <circle cx="12" cy="12" r="2.5" fill="var(--navy)" />
+</svg>
+
+<style>
+  .retro-star {
+    display: inline-block;
+    flex-shrink: 0;
+    transition: transform var(--transition-normal);
+  }
+  .retro-star:hover {
+    transform: rotate(45deg) scale(1.15);
+  }
+</style>

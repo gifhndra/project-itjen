@@ -1,0 +1,23 @@
+---
+interface Props {
+  height?: string;
+  variant?: 'navylime' | 'subtle';
+  class?: string;
+}
+
+const { height = '16px', variant = 'navylime', class: className = '' } = Astro.props;
+---
+
+<div
+  class={`checkerboard-strip ${variant === 'navylime' ? 'pattern-checker-navylime' : 'pattern-checker-subtle'} ${className}`}
+  style={`height: ${height};`}
+  aria-hidden="true"
+>
+</div>
+
+<style>
+  .checkerboard-strip {
+    width: 100%;
+    border-block: var(--border-thin);
+  }
+</style>

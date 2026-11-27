@@ -1,0 +1,37 @@
+---
+import Base from '../layouts/Base.astro';
+import Navbar from '../components/Navbar.astro';
+import Hero from '../components/Hero.astro';
+import PeraturanList from '../components/PeraturanList.astro';
+import CekPoin from '../components/CekPoin.astro';
+import KontakCard from '../components/KontakCard.astro';
+import Footer from '../components/Footer.astro';
+import WbsModal from '../components/WbsModal.astro';
+import { SITE_CONFIG } from '../config/site';
+---
+
+<Base title={SITE_CONFIG.title} description={SITE_CONFIG.description}>
+  <!-- Sticky Header -->
+  <Navbar />
+
+  <!-- Main Content -->
+  <main id="main-content">
+    <!-- Hero Section -->
+    <Hero />
+
+    <!-- Fitur 1: JDIH Peraturan -->
+    <PeraturanList />
+
+    <!-- Fitur 3: Rekap Poin Per Orang -->
+    <CekPoin />
+
+    <!-- Fitur 4: Kontak WhatsApp Itjen + PIC -->
+    <KontakCard />
+  </main>
+
+  <!-- Footer -->
+  <Footer />
+
+  <!-- Fitur 2: Modal Pop-up WBS (Whistleblowing System) -->
+  <WbsModal />
+</Base>

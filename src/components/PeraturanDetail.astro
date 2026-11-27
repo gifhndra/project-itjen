@@ -1,0 +1,1350 @@
+---
+import RetroStars from './decorations/RetroStars.astro';
+import Checkerboard from './decorations/Checkerboard.astro';
+
+interface Pasal {
+  nomor: string;
+  isi: string;
+}
+
+interface Bab {
+  judul: string;
+  pasal: Pasal[];
+}
+
+interface Peraturan {
+  id: string;
+  kategori: string;
+  nomor: string;
+  judul: string;
+  tahun: number;
+  status: string;
+  ringkasan: string;
+  menimbang?: string[];
+  bab?: Bab[];
+  pdfUrl?: string;
+}
+
+interface Props {
+  peraturanList: Peraturan[];
+}
+
+const { peraturanList } = Astro.props;
+---
+
+<!-- PDF.js Local Script (dimuat langsung dari public/pdf.min.js tanpa CDN) -->
+<script is:inline src="/pdf.min.js"></script>
+
+<!-- Modal / Drawer Detail Peraturan -->
+<div
+  class="jdih-detail-backdrop"
+  id="jdih-detail-backdrop"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="detail-title"
+  aria-hidden="true"
+>
+  <div class="jdih-detail-drawer" id="jdih-detail-drawer">
+    <!-- Top Decorative Checkerboard -->
+    <Checkerboard height="8px" variant="navylime" />
+
+    <!-- Drawer Header -->
+    <div class="drawer-header">
+      <div class="header-meta">
+        <span class="badge-retro" id="detail-kategori">Kategori</span>
+        <span class="badge-retro" id="detail-status">Status</span>
+        <span class="badge-retro badge-year" id="detail-tahun">Tahun 2025</span>
+      </div>
+
+      <button
+        type="button"
+        class="btn-close-drawer"
+        id="btn-close-jdih-detail"
+        aria-label="Tutup Detail Peraturan"
+      >
+        <span aria-hidden="true">✕</span>
+      </button>
+    </div>
+
+    <!-- Scrollable Content -->
+    <div class="drawer-scroll-content">
+      <div class="drawer-titles">
+        <div class="detail-nomor" id="detail-nomor">Nomor Peraturan</div>
+        <h2 class="detail-title" id="detail-title">Judul Lengkap Peraturan</h2>
+        <p class="detail-summary" id="detail-summary">Ringkasan isi peraturan...</p>
+      </div>
+
+      <!-- Action Toolbar (Hanya Unduh Berkas PDF) -->
+      <div class="drawer-actions-bar">
+        <a
+          href="#"
+          class="btn-retro btn-retro-sm btn-retro-navy btn-download-pdf"
+          id="btn-download-peraturan-pdf"
+          download
+        >
+          <span aria-hidden="true">📄</span>
+          <span>Unduh Berkas PDF</span>
+        </a>
+      </div>
+
+      <!-- PDF Section (untuk dokumen yang memiliki file PDF asli) -->
+      <div class="detail-pdf-section" id="detail-pdf-section" style="display: none;">
+        <!-- Mobile (<768px): Tombol Buka & Unduh PDF (tanpa embed) -->
+        <div class="pdf-mobile-actions">
+          <a
+            href="#"
+            class="btn-retro btn-mobile-pdf btn-open-pdf"
+            id="btn-open-pdf-mobile"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <span aria-hidden="true">📖</span>
+            <span>Buka PDF di Tab Baru</span>
+          </a>
+          <a
+            href="#"
+            class="btn-retro btn-mobile-pdf btn-download-pdf-alt"
+            id="btn-download-pdf-mobile"
+            download
+          >
+            <span aria-hidden="true">⬇️</span>
+            <span>Unduh Dokumen PDF</span>
+          </a>
+        </div>
+
+        <!-- Desktop & Tablet (>=768px): Penampil PDF.js Canvas Langsung -->
+        <div class="pdf-embed-wrapper" id="pdf-embed-wrapper">
+          <div class="pdf-embed-header">
+            <div class="pdf-embed-title">
+              <RetroStars size={14} color="var(--navy)" />
+              <span>DOKUMEN RESMI REGULASI</span>
+              <span class="pdf-page-indicator" id="pdf-page-indicator" style="display: none;">Memuat dokumen...</span>
+            </div>
+            <!-- Buka di Layar Penuh (murni tautan <a> tanpa JS event handler) -->
+            <a
+              href="#"
+              class="pdf-open-tab-link"
+              id="pdf-open-tab-link"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <span>Buka di Layar Penuh</span>
+              <span aria-hidden="true">↗</span>
+            </a>
+          </div>
+
+          <!-- Container Penampil PDF.js -->
+          <div class="pdf-canvas-container" id="pdf-canvas-container">
+            <!-- Loading State -->
+            <div class="pdf-loading-state" id="pdf-loading-state">
+              <div class="pdf-spinner" aria-hidden="true"></div>
+              <p class="pdf-loading-text" id="pdf-loading-text">Memuat dokumen peraturan...</p>
+            </div>
+
+            <!-- Error State -->
+            <div class="pdf-error-state" id="pdf-error-state" style="display: none;">
+              <div class="pdf-error-icon" aria-hidden="true">⚠️</div>
+              <h4 class="pdf-error-heading">Gagal Menampilkan Pratinjau Dokumen</h4>
+              <p class="pdf-error-desc" id="pdf-error-message"></p>
+              <div class="pdf-error-actions">
+                <a
+                  href="#"
+                  class="btn-retro btn-retro-sm btn-error-open"
+                  id="btn-error-open"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <span>Buka PDF ↗</span>
+                </a>
+                <a
+                  href="#"
+                  class="btn-retro btn-retro-sm btn-retro-navy btn-error-download"
+                  id="btn-error-download"
+                  download
+                >
+                  <span>Unduh PDF ⬇</span>
+                </a>
+              </div>
+            </div>
+
+            <!-- Pages Scroll Wrapper for Canvas Elements -->
+            <div class="pdf-pages-scroll" id="pdf-pages-scroll" style="display: none;">
+              <!-- Canvas dirender di sini oleh PDF.js -->
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Menimbang Section (khusus dokumen dengan data pertimbangan hukum) -->
+      <div class="detail-section-block" id="detail-menimbang-block">
+        <div class="block-header">
+          <RetroStars size={16} color="var(--navy)" />
+          <h3 class="block-title">MENIMBANG</h3>
+        </div>
+        <ul class="menimbang-list" id="detail-menimbang-list">
+          <!-- Dynamically populated -->
+        </ul>
+      </div>
+
+      <!-- Batang Tubuh (Bab & Pasal) (khusus dokumen teks struktural) -->
+      <div class="detail-section-block" id="detail-bab-block">
+        <div class="block-header">
+          <RetroStars size={16} color="var(--navy)" />
+          <h3 class="block-title">BATANG TUBUH PERATURAN</h3>
+        </div>
+        <div class="bab-pasal-container" id="detail-bab-container">
+          <!-- Dynamically populated -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Drawer Footer -->
+    <div class="drawer-footer">
+      <span class="footer-note">JDIH Resmi Inspektorat Jenderal BEM PKN STAN</span>
+      <button type="button" class="btn-retro btn-retro-sm" id="btn-close-bottom">
+        TUTUP
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Embedded JSON for client script -->
+<script define:vars={{ peraturanList }}>
+  window.__PERATURAN_DB__ = peraturanList;
+</script>
+
+<style>
+  .jdih-detail-backdrop {
+    position: fixed;
+    inset: 0;
+    background-color: rgba(14, 41, 54, 0.75);
+    backdrop-filter: blur(4px);
+    z-index: 1000;
+    display: flex;
+    justify-content: flex-end;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.25s ease, visibility 0.25s ease;
+  }
+
+  .jdih-detail-backdrop.is-open {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .jdih-detail-drawer {
+    width: 100%;
+    max-width: 900px;
+    height: 100%;
+    background-color: var(--cream);
+    border-left: var(--border-thick);
+    box-shadow: -8px 0px 24px rgba(25, 72, 95, 0.3);
+    display: flex;
+    flex-direction: column;
+    transform: translateX(100%);
+    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .jdih-detail-backdrop.is-open .jdih-detail-drawer {
+    transform: translateX(0);
+  }
+
+  /* Header */
+  .drawer-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 24px;
+    background-color: var(--cream-pure);
+    border-bottom: var(--border-thick);
+    gap: 12px;
+  }
+
+  .header-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .badge-year {
+    background-color: var(--sky);
+    color: var(--navy);
+  }
+
+  .btn-close-drawer {
+    width: 38px;
+    height: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--cream);
+    border: var(--border-thick);
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-retro-xs);
+    font-weight: 900;
+    font-size: 1.1rem;
+    cursor: pointer;
+    transition: background-color var(--transition-fast), transform var(--transition-fast);
+  }
+
+  .btn-close-drawer:hover {
+    background-color: var(--lime);
+    transform: scale(1.05);
+  }
+
+  /* Scroll Content */
+  .drawer-scroll-content {
+    flex-grow: 1;
+    overflow-y: auto;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  .drawer-titles {
+    padding-bottom: 16px;
+    border-bottom: 2px dashed var(--cream-border);
+  }
+
+  .detail-nomor {
+    font-family: var(--font-display);
+    font-size: 0.9rem;
+    font-weight: 800;
+    color: var(--sky-dark);
+    margin-bottom: 8px;
+  }
+
+  .detail-title {
+    font-size: clamp(1.3rem, 2.5vw, 1.8rem);
+    line-height: 1.25;
+    color: var(--navy);
+    margin-bottom: 12px;
+  }
+
+  .detail-summary {
+    font-size: 0.95rem;
+    line-height: 1.6;
+    color: var(--navy-muted);
+  }
+
+  /* Toolbar */
+  .drawer-actions-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  /* PDF Section */
+  .detail-pdf-section {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  /* Mobile PDF Actions (< 768px) */
+  .pdf-mobile-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .btn-mobile-pdf {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 14px 20px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    text-decoration: none;
+    border: var(--border-thick);
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-retro-xs);
+    transition: transform var(--transition-fast), box-shadow var(--transition-fast), background-color var(--transition-fast);
+  }
+
+  .btn-mobile-pdf:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: var(--shadow-retro-sm);
+  }
+
+  .btn-open-pdf {
+    background-color: var(--lime);
+    color: var(--navy);
+  }
+
+  .btn-open-pdf:hover {
+    background-color: var(--lime-light);
+  }
+
+  .btn-download-pdf-alt {
+    background-color: var(--cream-pure);
+    color: var(--navy);
+  }
+
+  .btn-download-pdf-alt:hover {
+    background-color: var(--sky);
+  }
+
+  /* Desktop & Tablet PDF Embed (>= 768px) */
+  .pdf-embed-wrapper {
+    display: none;
+    flex-direction: column;
+    background-color: var(--cream-pure);
+    border: var(--border-thick);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-retro-sm);
+    overflow: hidden;
+  }
+
+  .pdf-embed-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    background-color: var(--cream-pure);
+    border-bottom: var(--border-thick);
+    gap: 12px;
+  }
+
+  .pdf-embed-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--font-display);
+    font-size: 0.82rem;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    color: var(--navy);
+  }
+
+  .pdf-page-indicator {
+    font-family: var(--font-display);
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--navy);
+    background-color: var(--lime);
+    padding: 2px 8px;
+    border: var(--border-thin);
+    border-radius: var(--radius-sm);
+  }
+
+  .pdf-open-tab-link {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--sky-dark);
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    transition: color var(--transition-fast);
+  }
+
+  .pdf-open-tab-link:hover {
+    color: var(--navy);
+    text-decoration: underline;
+  }
+
+  .pdf-canvas-container {
+    width: 100%;
+    height: 70vh;
+    min-height: 520px;
+    background-color: #525659;
+    position: relative;
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+
+  /* Loading State */
+  .pdf-loading-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    min-height: 480px;
+    gap: 16px;
+    background-color: var(--cream);
+  }
+
+  .pdf-spinner {
+    width: 42px;
+    height: 42px;
+    border: 4px solid var(--cream-border);
+    border-top-color: var(--navy);
+    border-radius: 50%;
+    animation: pdf-spin 0.8s linear infinite;
+  }
+
+  @keyframes pdf-spin {
+    to { transform: rotate(360deg); }
+  }
+
+  .pdf-loading-text {
+    font-family: var(--font-display);
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--navy);
+  }
+
+  /* Error State */
+  .pdf-error-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    min-height: 480px;
+    padding: 32px 24px;
+    text-align: center;
+    background-color: var(--cream);
+    gap: 16px;
+  }
+
+  .pdf-error-icon {
+    font-size: 2.2rem;
+  }
+
+  .pdf-error-heading {
+    font-family: var(--font-display);
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: var(--navy);
+  }
+
+  .pdf-error-desc {
+    font-size: 0.9rem;
+    line-height: 1.5;
+    color: #b91c1c;
+    background-color: #fee2e2;
+    border: 1.5px solid #f87171;
+    border-radius: var(--radius-sm);
+    padding: 10px 16px;
+    max-width: 520px;
+    word-break: break-word;
+  }
+
+  .pdf-error-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    justify-content: center;
+    margin-top: 8px;
+  }
+
+  .btn-error-open {
+    background-color: var(--lime);
+    color: var(--navy);
+    text-decoration: none;
+  }
+
+  .btn-error-download {
+    text-decoration: none;
+  }
+
+  /* Pages Scroll & Canvas */
+  .pdf-pages-scroll {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+    padding: 24px 16px;
+  }
+
+  .pdf-page-wrapper {
+    background-color: #ffffff;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+    border: 1px solid rgba(0, 0, 0, 0.15);
+    border-radius: 2px;
+    line-height: 0;
+    overflow: hidden;
+  }
+
+  .pdf-page-canvas {
+    display: block;
+    max-width: 100%;
+    height: auto;
+  }
+
+  @media (min-width: 768px) {
+    .pdf-mobile-actions {
+      display: none;
+    }
+    .pdf-embed-wrapper {
+      display: flex;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .pdf-embed-wrapper {
+      display: none !important;
+    }
+    .pdf-mobile-actions {
+      display: flex;
+    }
+  }
+
+  /* Section Blocks */
+  .detail-section-block {
+    background-color: var(--cream-pure);
+    border: var(--border-thick);
+    border-radius: var(--radius-md);
+    padding: 20px;
+    box-shadow: var(--shadow-retro-sm);
+  }
+
+  .block-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 14px;
+    padding-bottom: 8px;
+    border-bottom: 1.5px dashed var(--cream-border);
+  }
+
+  .block-title {
+    font-family: var(--font-display);
+    font-size: 0.85rem;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    color: var(--navy);
+  }
+
+  .menimbang-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .menimbang-item {
+    position: relative;
+    padding-left: 24px;
+    font-size: 0.88rem;
+    line-height: 1.6;
+    color: var(--navy);
+  }
+
+  .menimbang-item::before {
+    content: "•";
+    position: absolute;
+    left: 8px;
+    top: 0;
+    color: var(--sky-dark);
+    font-weight: 900;
+    font-size: 1.2rem;
+  }
+
+  /* Bab & Pasal */
+  .bab-pasal-container {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .bab-block {
+    background-color: var(--cream);
+    border: var(--border-thin);
+    border-radius: var(--radius-sm);
+    padding: 16px;
+  }
+
+  .bab-title {
+    font-family: var(--font-display);
+    font-size: 0.85rem;
+    font-weight: 800;
+    color: var(--navy);
+    margin-bottom: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+
+  .pasal-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .pasal-card {
+    background-color: var(--cream-pure);
+    border: var(--border-thin);
+    border-radius: var(--radius-sm);
+    padding: 14px;
+    box-shadow: var(--shadow-retro-xs);
+  }
+
+  .pasal-nomor {
+    font-family: var(--font-display);
+    font-size: 0.8rem;
+    font-weight: 800;
+    color: var(--sky-dark);
+    margin-bottom: 6px;
+  }
+
+  .pasal-isi {
+    font-size: 0.88rem;
+    line-height: 1.6;
+    color: var(--navy);
+  }
+
+  /* Footer */
+  .drawer-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 24px;
+    background-color: var(--cream-pure);
+    border-top: var(--border-thick);
+    gap: 12px;
+  }
+
+  .footer-note {
+    font-size: 0.75rem;
+    color: var(--navy-muted);
+  }
+</style>
+
+<script>
+  interface Pasal {
+    nomor: string;
+    isi: string;
+  }
+  interface Bab {
+    judul: string;
+    pasal: Pasal[];
+  }
+  interface Peraturan {
+    id: string;
+    kategori: string;
+    nomor: string;
+    judul: string;
+    tahun: number;
+    status: string;
+    ringkasan: string;
+    menimbang?: string[];
+    bab?: Bab[];
+    pdfUrl?: string;
+  }
+
+  declare global {
+    interface Window {
+      __PERATURAN_DB__: Peraturan[];
+      pdfjsLib?: any;
+    }
+  }
+
+  const backdrop = document.getElementById('jdih-detail-backdrop');
+  const btnClose = document.getElementById('btn-close-jdih-detail');
+  const btnCloseBottom = document.getElementById('btn-close-bottom');
+  const btnDownload = document.getElementById('btn-download-peraturan-pdf') as HTMLAnchorElement | null;
+  const pdfSection = document.getElementById('detail-pdf-section');
+  const btnOpenPdfMobile = document.getElementById('btn-open-pdf-mobile') as HTMLAnchorElement | null;
+  const btnDownloadPdfMobile = document.getElementById('btn-download-pdf-mobile') as HTMLAnchorElement | null;
+  const pdfOpenTabLink = document.getElementById('pdf-open-tab-link') as HTMLAnchorElement | null;
+  const pdfLoadingState = document.getElementById('pdf-loading-state');
+  const pdfLoadingText = document.getElementById('pdf-loading-text');
+  const pdfErrorState = document.getElementById('pdf-error-state');
+  const pdfErrorMessage = document.getElementById('pdf-error-message');
+  const btnErrorOpen = document.getElementById('btn-error-open') as HTMLAnchorElement | null;
+  const btnErrorDownload = document.getElementById('btn-error-download') as HTMLAnchorElement | null;
+  const pdfPagesScroll = document.getElementById('pdf-pages-scroll');
+  const pdfPageIndicator = document.getElementById('pdf-page-indicator');
+  const blockMenimbang = document.getElementById('detail-menimbang-block');
+  const blockBab = document.getElementById('detail-bab-block');
+
+  let currentPeraturan: Peraturan | null = null;
+  let lastActiveElement: HTMLElement | null = null;
+  let currentSessionId = 0;
+  let currentLoadingTask: any = null;
+  let currentPdfDoc: any = null;
+  let activeRenderTasks: any[] = [];
+
+  function getFullPdfUrl(relativeUrl: string): string {
+    const rawBase = import.meta.env.BASE_URL || '/';
+    const basePath = rawBase.endsWith('/') ? rawBase.slice(0, -1) : rawBase;
+    return `${basePath}${relativeUrl}`;
+  }
+
+  function getPdfFileName(url: string, id: string): string {
+    const cleanUrl = url.split('?')[0].split('#')[0];
+    const name = cleanUrl.split('/').pop();
+    return name && name.endsWith('.pdf') ? name : `${id}.pdf`;
+  }
+
+  function showPdfError(errMsg: string, pdfUrl: string, fileName: string) {
+    console.error('[JDIH PDF.js Error]', errMsg);
+    if (pdfLoadingState) pdfLoadingState.style.display = 'none';
+    if (pdfPagesScroll) pdfPagesScroll.style.display = 'none';
+    if (pdfPageIndicator) pdfPageIndicator.style.display = 'none';
+    if (pdfErrorState) pdfErrorState.style.display = 'flex';
+    if (pdfErrorMessage) {
+      pdfErrorMessage.textContent = errMsg;
+    }
+    if (btnErrorOpen) {
+      btnErrorOpen.href = pdfUrl;
+    }
+    if (btnErrorDownload) {
+      btnErrorDownload.href = pdfUrl;
+      btnErrorDownload.setAttribute('download', fileName);
+    }
+  }
+
+  function cleanUpPdfViewer() {
+    currentSessionId++;
+    activeRenderTasks.forEach(task => {
+      try { task.cancel(); } catch {}
+    });
+    activeRenderTasks = [];
+
+    if (currentLoadingTask) {
+      try { currentLoadingTask.destroy(); } catch {}
+      currentLoadingTask = null;
+    }
+
+    if (currentPdfDoc) {
+      try { currentPdfDoc.destroy(); } catch {}
+      currentPdfDoc = null;
+    }
+
+    if (pdfPagesScroll) {
+      pdfPagesScroll.innerHTML = '';
+      pdfPagesScroll.style.display = 'none';
+    }
+
+    if (pdfPageIndicator) {
+      pdfPageIndicator.style.display = 'none';
+      pdfPageIndicator.textContent = '';
+    }
+
+    if (pdfLoadingState) pdfLoadingState.style.display = 'none';
+    if (pdfErrorState) pdfErrorState.style.display = 'none';
+  }
+
+  async function ensurePdfJs(): Promise<any> {
+    const rawBase = import.meta.env.BASE_URL || '/';
+    const basePathClean = rawBase.endsWith('/') ? rawBase.slice(0, -1) : rawBase;
+    const workerUrl = `${basePathClean}/pdf.worker.min.js`;
+
+    if (window.pdfjsLib) {
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc = workerUrl;
+      return window.pdfjsLib;
+    }
+
+    return new Promise((resolve, reject) => {
+      let waited = 0;
+      const interval = setInterval(() => {
+        if (window.pdfjsLib) {
+          clearInterval(interval);
+          window.pdfjsLib.GlobalWorkerOptions.workerSrc = workerUrl;
+          resolve(window.pdfjsLib);
+        } else if (waited > 8000) {
+          clearInterval(interval);
+          reject(new Error('Library PDF.js (/pdf.min.js) tidak dapat dimuat.'));
+        }
+        waited += 50;
+      }, 50);
+    });
+  }
+
+  async function loadAndRenderPdf(fullPdfUrl: string, fileName: string, sessionId: number, itemId?: string) {
+    console.log('[JDIH PDF] Memulai pemuatan dokumen via PDF.js:', fullPdfUrl);
+
+    if (window.innerWidth < 768) {
+      console.log('[JDIH PDF] Mode mobile (<768px): tombol unduh & buka aktif.');
+      return;
+    }
+
+    if (pdfLoadingState) pdfLoadingState.style.display = 'flex';
+    if (pdfLoadingText) pdfLoadingText.textContent = 'Memuat dokumen PDF...';
+    if (pdfErrorState) pdfErrorState.style.display = 'none';
+    if (pdfPagesScroll) {
+      pdfPagesScroll.innerHTML = '';
+      pdfPagesScroll.style.display = 'none';
+    }
+    if (pdfPageIndicator) {
+      pdfPageIndicator.style.display = 'inline-block';
+      pdfPageIndicator.textContent = 'Menyiapkan berkas...';
+    }
+
+    try {
+      const pdfjs = await ensurePdfJs();
+      if (sessionId !== currentSessionId) return;
+
+      let pdfSource: any = null;
+
+      // 1. Coba ambil data mandiri (anti-intersepsi ekstensi browser / IDM)
+      if (itemId) {
+        try {
+          const rawBase = import.meta.env.BASE_URL || '/';
+          const basePathClean = rawBase.endsWith('/') ? rawBase.slice(0, -1) : rawBase;
+          const jsonUrl = `${basePathClean}/pdf-data/${itemId}.json`;
+          console.log('[JDIH PDF] Memuat cache data dokumen mandiri:', jsonUrl);
+          const jsonRes = await fetch(jsonUrl);
+          if (jsonRes.ok) {
+            const jsonPayload = await jsonRes.json();
+            if (jsonPayload && jsonPayload.base64) {
+              console.log('[JDIH PDF] Data base64 diterima, mendekode ke byte array...');
+              const binaryString = atob(jsonPayload.base64);
+              const len = binaryString.length;
+              const bytes = new Uint8Array(len);
+              for (let i = 0; i < len; i++) {
+                bytes[i] = binaryString.charCodeAt(i);
+              }
+              pdfSource = { data: bytes };
+              console.log('[JDIH PDF] Berhasil didekode ke Uint8Array, ukuran:', len, 'byte');
+            }
+          }
+        } catch (e) {
+          console.warn('[JDIH PDF] Gagal memuat data mandiri JSON, mencoba direct URL:', e);
+        }
+      }
+
+      // 2. Fallback ke getDocument({ url }) jika data mandiri tidak tersedia
+      if (!pdfSource) {
+        console.log('[JDIH PDF] Menggunakan URL langsung:', fullPdfUrl);
+        pdfSource = {
+          url: fullPdfUrl,
+          disableRange: true,
+          disableAutoFetch: false
+        };
+      }
+
+      console.log('[JDIH PDF] Memanggil pdfjsLib.getDocument()...');
+      const loadingTask = pdfjs.getDocument(pdfSource);
+      currentLoadingTask = loadingTask;
+
+      const pdfDoc = await loadingTask.promise;
+      if (sessionId !== currentSessionId) return;
+      currentPdfDoc = pdfDoc;
+
+      const numPages = pdfDoc.numPages;
+      console.log('[JDIH PDF] Dokumen berhasil dibuka. Jumlah halaman:', numPages);
+
+      if (pdfPageIndicator) {
+        pdfPageIndicator.textContent = `Halaman 1 dari ${numPages}`;
+      }
+
+      if (pdfLoadingState) pdfLoadingState.style.display = 'none';
+      if (pdfPagesScroll) pdfPagesScroll.style.display = 'flex';
+
+      const renderedPages = new Set<number>();
+      const containerWidth = (pdfPagesScroll?.clientWidth || 760) - 48;
+      const targetRenderWidth = Math.max(300, Math.min(840, containerWidth));
+      const pixelRatio = window.devicePixelRatio || 1;
+
+      // Ambil dimensi halaman 1 untuk placeholder awal yang stabil (cegah scroll jumping)
+      const firstPageDoc = await pdfDoc.getPage(1);
+      const firstUnscaledVp = firstPageDoc.getViewport({ scale: 1 });
+      const initialPageHeight = Math.floor(targetRenderWidth * (firstUnscaledVp.height / firstUnscaledVp.width));
+
+      // Buat semua elemen canvas (tepat sebanyak numPages) dengan min-height awal
+      for (let p = 1; p <= numPages; p++) {
+        const pageWrapper = document.createElement('div');
+        pageWrapper.className = 'pdf-page-wrapper';
+        pageWrapper.id = `pdf-page-${p}`;
+        pageWrapper.style.minHeight = `${initialPageHeight}px`;
+        pageWrapper.style.width = `${targetRenderWidth}px`;
+
+        const canvas = document.createElement('canvas');
+        canvas.className = 'pdf-page-canvas';
+        pageWrapper.appendChild(canvas);
+        pdfPagesScroll?.appendChild(pageWrapper);
+      }
+
+      const pdfCanvasContainer = document.getElementById('pdf-canvas-container');
+      if (pdfCanvasContainer) {
+        pdfCanvasContainer.scrollTop = 0;
+      }
+
+      async function renderPage(p: number) {
+        if (renderedPages.has(p) || sessionId !== currentSessionId) return;
+        renderedPages.add(p);
+
+        const page = await pdfDoc.getPage(p);
+        if (sessionId !== currentSessionId) return;
+
+        const canvas = document.querySelector(`#pdf-page-${p} canvas`) as HTMLCanvasElement;
+        if (!canvas) return;
+
+        const unscaledViewport = page.getViewport({ scale: 1 });
+        const scale = targetRenderWidth / unscaledViewport.width;
+        const viewport = page.getViewport({ scale });
+
+        canvas.width = Math.floor(viewport.width * pixelRatio);
+        canvas.height = Math.floor(viewport.height * pixelRatio);
+        canvas.style.width = `${Math.floor(viewport.width)}px`;
+        canvas.style.height = `${Math.floor(viewport.height)}px`;
+
+        const ctx = canvas.getContext('2d');
+        if (ctx) {
+          ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+          const renderTask = page.render({
+            canvasContext: ctx,
+            viewport: viewport
+          });
+          activeRenderTasks.push(renderTask);
+          await renderTask.promise;
+          console.log(`[JDIH PDF] Halaman ${p} dari ${numPages} selesai dirender.`);
+        }
+      }
+
+      // 1. Render halaman 1 langsung agar langsung tampak di layar
+      await renderPage(1);
+
+      // Pastikan posisi scroll tetap di awal halaman 1
+      if (pdfCanvasContainer) {
+        pdfCanvasContainer.scrollTop = 0;
+      }
+      if (pdfPageIndicator) {
+        pdfPageIndicator.textContent = `Halaman 1 dari ${numPages}`;
+      }
+
+      // Indikator halaman akurat berdasarkan posisi scroll aktual
+      function updateIndicatorOnScroll() {
+        if (!pdfCanvasContainer || !pdfPagesScroll || sessionId !== currentSessionId) return;
+        const cRect = pdfCanvasContainer.getBoundingClientRect();
+        const checkY = cRect.top + Math.min(180, cRect.height / 3);
+
+        const wrappers = pdfPagesScroll.querySelectorAll('.pdf-page-wrapper');
+        let activePage = 1;
+        for (let i = 0; i < wrappers.length; i++) {
+          const wRect = wrappers[i].getBoundingClientRect();
+          if (wRect.top <= checkY && wRect.bottom > checkY) {
+            activePage = i + 1;
+            break;
+          }
+        }
+        if (pdfPageIndicator && sessionId === currentSessionId) {
+          pdfPageIndicator.textContent = `Halaman ${activePage} dari ${numPages}`;
+        }
+      }
+
+      pdfCanvasContainer?.addEventListener('scroll', updateIndicatorOnScroll, { passive: true });
+
+      // 2. Pasang IntersectionObserver untuk memprioritaskan render halaman saat digeser
+      if ('IntersectionObserver' in window && sessionId === currentSessionId && pdfPagesScroll && pdfCanvasContainer) {
+        const observer = new IntersectionObserver((entries) => {
+          entries.forEach(entry => {
+            if (entry.isIntersecting) {
+              const match = entry.target.id.match(/pdf-page-(\d+)/);
+              if (match) {
+                const p = parseInt(match[1], 10);
+                renderPage(p);
+              }
+            }
+          });
+        }, {
+          root: pdfCanvasContainer,
+          rootMargin: '300px 0px',
+          threshold: 0.05
+        });
+
+        pdfPagesScroll.querySelectorAll('.pdf-page-wrapper').forEach(w => observer.observe(w));
+      }
+
+      // 3. Render sisa halaman secara bertahap di latar belakang
+      for (let p = 2; p <= numPages; p++) {
+        if (sessionId !== currentSessionId) break;
+        await renderPage(p);
+      }
+
+      console.log(`[JDIH PDF] Seluruh ${numPages} halaman selesai diproses.`);
+
+    } catch (err: any) {
+      if (sessionId !== currentSessionId) return;
+      const errMsg = err?.message || String(err) || 'Terjadi galat pada mesin penampil PDF.';
+      showPdfError(errMsg, fullPdfUrl, fileName);
+    }
+  }
+
+  function openPeraturanDetail(id: string) {
+    const list = window.__PERATURAN_DB__ || [];
+    const item = list.find(p => p.id === id);
+    if (!item || !backdrop) return;
+
+    console.log('[JDIH] Panel detail dibuka untuk dokumen:', item.id, item.nomor);
+    currentPeraturan = item;
+    lastActiveElement = document.activeElement as HTMLElement;
+
+    // Bersihkan sesi sebelumnya
+    cleanUpPdfViewer();
+    const sessionId = currentSessionId;
+
+    // Isi Konten Metadata
+    const elKategori = document.getElementById('detail-kategori');
+    const elStatus = document.getElementById('detail-status');
+    const elTahun = document.getElementById('detail-tahun');
+    const elNomor = document.getElementById('detail-nomor');
+    const elTitle = document.getElementById('detail-title');
+    const elSummary = document.getElementById('detail-summary');
+    const elMenimbang = document.getElementById('detail-menimbang-list');
+    const elBab = document.getElementById('detail-bab-container');
+
+    if (elKategori) elKategori.textContent = item.kategori;
+    if (elStatus) {
+      elStatus.textContent = item.status || "Berlaku";
+      elStatus.className = "badge-retro badge-active";
+    }
+    if (elTahun) elTahun.textContent = `Tahun ${item.tahun}`;
+    if (elNomor) elNomor.textContent = item.nomor;
+    if (elTitle) elTitle.textContent = item.judul;
+    if (elSummary) elSummary.textContent = item.ringkasan;
+
+    // Penanganan PDF (dokumen dengan pdfUrl asli vs dokumen contoh)
+    const hasPdf = Boolean(item.pdfUrl && item.pdfUrl.trim() !== '');
+
+    if (hasPdf && item.pdfUrl) {
+      const fullPdfUrl = getFullPdfUrl(item.pdfUrl);
+      const fileName = getPdfFileName(item.pdfUrl, item.id);
+      const viewUrl = `/peraturan/view?id=${item.id}`;
+
+      if (pdfSection) pdfSection.style.display = 'block';
+
+      // Pasang Tautan Layar Penuh (Membuka tab khusus penampil PDF anti-error)
+      if (pdfOpenTabLink) {
+        pdfOpenTabLink.href = viewUrl;
+        pdfOpenTabLink.target = '_blank';
+        pdfOpenTabLink.rel = 'noopener noreferrer';
+      }
+
+      // Pasang Tautan Mobile (HP & Tablet)
+      if (btnOpenPdfMobile) {
+        btnOpenPdfMobile.href = viewUrl;
+        btnOpenPdfMobile.target = '_blank';
+        btnOpenPdfMobile.rel = 'noopener noreferrer';
+      }
+      if (btnDownloadPdfMobile) {
+        btnDownloadPdfMobile.href = fullPdfUrl;
+        btnDownloadPdfMobile.setAttribute('download', fileName);
+      }
+
+      // Pasang Toolbar Download Button
+      if (btnDownload) {
+        btnDownload.style.display = 'inline-flex';
+        btnDownload.href = fullPdfUrl;
+        btnDownload.setAttribute('download', fileName);
+      }
+
+      // Tampilkan Modal & Kunci Scroll
+      backdrop.classList.add('is-open');
+      backdrop.setAttribute('aria-hidden', 'false');
+      document.body.classList.add('modal-open');
+
+      // Update URL Hash tanpa reload
+      if (window.location.hash !== `#jdih/${item.id}`) {
+        window.history.pushState(null, '', `#jdih/${item.id}`);
+      }
+
+      // Panggil PDF.js langsung dengan ID dokumen untuk pemuatan anti-intersepsi
+      loadAndRenderPdf(fullPdfUrl, fileName, sessionId, item.id);
+    } else {
+      if (pdfSection) pdfSection.style.display = 'none';
+      if (btnDownload) {
+        btnDownload.style.display = 'none'; // Sembunyikan untuk dokumen contoh
+      }
+
+      // Tampilkan Modal untuk dokumen teks contoh
+      backdrop.classList.add('is-open');
+      backdrop.setAttribute('aria-hidden', 'false');
+      document.body.classList.add('modal-open');
+
+      if (window.location.hash !== `#jdih/${item.id}`) {
+        window.history.pushState(null, '', `#jdih/${item.id}`);
+      }
+    }
+
+    // Menimbang (hanya tampil jika ada array menimbang)
+    const hasMenimbang = Boolean(item.menimbang && item.menimbang.length > 0);
+    if (blockMenimbang) {
+      if (hasMenimbang && item.menimbang) {
+        blockMenimbang.style.display = 'block';
+        if (elMenimbang) {
+          elMenimbang.innerHTML = item.menimbang
+            .map(text => `<li class="menimbang-item">${text}</li>`)
+            .join('');
+        }
+      } else {
+        blockMenimbang.style.display = 'none';
+        if (elMenimbang) elMenimbang.innerHTML = '';
+      }
+    }
+
+    // Bab & Batang Tubuh (hanya tampil jika ada array bab)
+    const hasBab = Boolean(item.bab && item.bab.length > 0);
+    if (blockBab) {
+      if (hasBab && item.bab) {
+        blockBab.style.display = 'block';
+        if (elBab) {
+          elBab.innerHTML = item.bab
+            .map(b => `
+              <div class="bab-block">
+                <h4 class="bab-title">${b.judul}</h4>
+                <div class="pasal-list">
+                  ${b.pasal
+                    .map(
+                      p => `
+                    <div class="pasal-card">
+                      <div class="pasal-nomor">${p.nomor}</div>
+                      <div class="pasal-isi">${p.isi}</div>
+                    </div>
+                  `
+                    )
+                    .join('')}
+                </div>
+              </div>
+            `)
+            .join('');
+        }
+      } else {
+        blockBab.style.display = 'none';
+        if (elBab) elBab.innerHTML = '';
+      }
+    }
+
+    // Focus ke close button
+    if (btnClose) btnClose.focus();
+  }
+
+  function closePeraturanDetail() {
+    if (!backdrop) return;
+    backdrop.classList.remove('is-open');
+    backdrop.setAttribute('aria-hidden', 'true');
+    document.body.classList.remove('modal-open');
+
+    // Bersihkan sesi dan batalkan proses render PDF
+    cleanUpPdfViewer();
+
+    // Kembalikan URL hash ke #jdih
+    if (window.location.hash.startsWith('#jdih/')) {
+      window.history.pushState(null, '', '#jdih');
+    }
+
+    // Kembalikan fokus
+    if (lastActiveElement) {
+      lastActiveElement.focus();
+    }
+  }
+
+  // Event Listeners Tutup
+  if (btnClose) btnClose.addEventListener('click', closePeraturanDetail);
+  if (btnCloseBottom) btnCloseBottom.addEventListener('click', closePeraturanDetail);
+
+  if (backdrop) {
+    backdrop.addEventListener('click', (e) => {
+      if (e.target === backdrop) {
+        closePeraturanDetail();
+      }
+    });
+  }
+
+  // Keyboard Escape
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && backdrop?.classList.contains('is-open')) {
+      closePeraturanDetail();
+    }
+  });
+
+  // Pengunduhan Langsung Berkas PDF (Utuh & Instan)
+  async function handleDownloadClick(e: MouseEvent) {
+    if (!currentPeraturan || !currentPeraturan.pdfUrl) return;
+    e.preventDefault();
+    const pdfUrl = getFullPdfUrl(currentPeraturan.pdfUrl);
+    const fileName = getPdfFileName(currentPeraturan.pdfUrl, currentPeraturan.id);
+    const itemId = currentPeraturan.id;
+
+    console.log('[JDIH] Memulai pengunduhan berkas PDF:', fileName);
+
+    // 1. Unduh instan via Blob memori (anti-intersepsi IDM & 100% utuh)
+    try {
+      const rawBase = import.meta.env.BASE_URL || '/';
+      const basePathClean = rawBase.endsWith('/') ? rawBase.slice(0, -1) : rawBase;
+      const jsonUrl = `${basePathClean}/pdf-data/${itemId}.json`;
+      const res = await fetch(jsonUrl);
+      if (res.ok) {
+        const payload = await res.json();
+        if (payload && payload.base64) {
+          const binaryString = atob(payload.base64);
+          const len = binaryString.length;
+          const bytes = new Uint8Array(len);
+          for (let i = 0; i < len; i++) {
+            bytes[i] = binaryString.charCodeAt(i);
+          }
+          const blob = new Blob([bytes], { type: 'application/pdf' });
+          const blobUrl = URL.createObjectURL(blob);
+          const tempLink = document.createElement('a');
+          tempLink.href = blobUrl;
+          tempLink.download = fileName;
+          tempLink.style.display = 'none';
+          document.body.appendChild(tempLink);
+          tempLink.click();
+          document.body.removeChild(tempLink);
+          setTimeout(() => URL.revokeObjectURL(blobUrl), 15000);
+          console.log('[JDIH] Dokumen berhasil diunduh via Blob:', fileName, 'ukuran:', len, 'byte');
+          return;
+        }
+      }
+    } catch (err) {
+      console.warn('[JDIH] Gagal mengunduh via blob, beralih ke URL langsung:', err);
+    }
+
+    // 2. Fallback: native download link
+    const tempLink = document.createElement('a');
+    tempLink.href = pdfUrl;
+    tempLink.download = fileName;
+    tempLink.style.display = 'none';
+    document.body.appendChild(tempLink);
+    tempLink.click();
+    document.body.removeChild(tempLink);
+  }
+
+  if (btnDownload) {
+    btnDownload.addEventListener('click', handleDownloadClick);
+  }
+  if (btnDownloadPdfMobile) {
+    btnDownloadPdfMobile.addEventListener('click', handleDownloadClick);
+  }
+
+  // Delegasi klik pada kartu di PeraturanList
+  document.addEventListener('click', (e) => {
+    const target = (e.target as HTMLElement).closest('.open-detail-trigger');
+    if (target) {
+      const id = target.getAttribute('data-id');
+      if (id) {
+        openPeraturanDetail(id);
+      }
+    }
+  });
+
+  // Handle Hash saat halaman dimuat & saat hashchange
+  function checkHashOnLoad() {
+    const hash = window.location.hash;
+    if (hash && hash.startsWith('#jdih/')) {
+      const id = hash.replace('#jdih/', '').trim();
+      if (id) {
+        console.log('[JDIH] Hash terdeteksi saat halaman dimuat:', hash, 'Membuka ID:', id);
+        openPeraturanDetail(id);
+      }
+    }
+  }
+
+  if (document.readyState === 'complete' || document.readyState === 'interactive') {
+    setTimeout(checkHashOnLoad, 50);
+  } else {
+    window.addEventListener('DOMContentLoaded', checkHashOnLoad);
+    window.addEventListener('load', checkHashOnLoad);
+  }
+
+  window.addEventListener('hashchange', () => {
+    const hash = window.location.hash;
+    if (hash.startsWith('#jdih/')) {
+      const id = hash.replace('#jdih/', '').trim();
+      if (id && (!currentPeraturan || currentPeraturan.id !== id)) {
+        openPeraturanDetail(id);
+      }
+    } else if (backdrop?.classList.contains('is-open')) {
+      closePeraturanDetail();
+    }
+  });
+</script>

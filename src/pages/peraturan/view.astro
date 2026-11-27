@@ -1,0 +1,640 @@
+---
+import '../../styles/global.css';
+import peraturanList from '../../data/peraturan.json';
+---
+
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Penampil Dokumen Regulasi | JDIH Itjen BEM PKN STAN</title>
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Unbounded:wght@700;800;900&display=swap"
+      rel="stylesheet"
+    />
+    <script is:inline src="/pdf.min.js"></script>
+    <style>
+      :root {
+        --viewer-bg: #323639;
+        --toolbar-bg: #202124;
+        --toolbar-text: #f1f3f4;
+        --toolbar-border: #3c4043;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        font-family: var(--font-sans);
+        background-color: var(--viewer-bg);
+        color: var(--toolbar-text);
+        height: 100vh;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+
+      /* Sticky Top Toolbar */
+      .viewer-toolbar {
+        background-color: var(--navy);
+        border-bottom: 2px solid var(--lime);
+        padding: 10px 16px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        z-index: 100;
+        flex-shrink: 0;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+      }
+
+      .toolbar-left {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-width: 0;
+      }
+
+      .btn-back-home {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background-color: var(--cream);
+        color: var(--navy);
+        padding: 6px 12px;
+        font-family: var(--font-display);
+        font-size: 0.78rem;
+        font-weight: 800;
+        border-radius: var(--radius-sm);
+        text-decoration: none;
+        border: 2px solid var(--navy);
+        box-shadow: 2px 2px 0px var(--lime);
+        transition: transform var(--transition-fast), background-color var(--transition-fast);
+        flex-shrink: 0;
+      }
+
+      .btn-back-home:hover {
+        background-color: var(--lime);
+        transform: translate(-1px, -1px);
+      }
+
+      .doc-info {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 0;
+      }
+
+      .doc-nomor {
+        font-family: var(--font-display);
+        font-size: 0.75rem;
+        font-weight: 800;
+        color: var(--lime);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .doc-title {
+        font-size: 0.88rem;
+        font-weight: 600;
+        color: #ffffff;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 480px;
+      }
+
+      .toolbar-center {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-shrink: 0;
+      }
+
+      .page-counter-badge {
+        font-family: var(--font-display);
+        font-size: 0.78rem;
+        font-weight: 700;
+        color: var(--navy);
+        background-color: var(--cream);
+        padding: 4px 10px;
+        border-radius: var(--radius-sm);
+        border: 1.5px solid var(--navy);
+      }
+
+      .zoom-controls {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        background-color: rgba(255, 255, 255, 0.1);
+        padding: 2px 6px;
+        border-radius: var(--radius-sm);
+      }
+
+      .btn-zoom {
+        background: transparent;
+        color: #ffffff;
+        border: none;
+        width: 26px;
+        height: 26px;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 0.9rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        transition: background-color var(--transition-fast);
+      }
+
+      .btn-zoom:hover {
+        background-color: rgba(255, 255, 255, 0.2);
+      }
+
+      .zoom-level {
+        font-size: 0.75rem;
+        font-family: var(--font-display);
+        font-weight: 700;
+        min-width: 42px;
+        text-align: center;
+      }
+
+      .toolbar-right {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-shrink: 0;
+      }
+
+      .btn-download-action {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background-color: var(--lime);
+        color: var(--navy);
+        padding: 7px 14px;
+        font-family: var(--font-display);
+        font-size: 0.8rem;
+        font-weight: 800;
+        border-radius: var(--radius-sm);
+        text-decoration: none;
+        border: 2px solid var(--navy);
+        box-shadow: 2px 2px 0px rgba(0, 0, 0, 0.3);
+        cursor: pointer;
+        transition: transform var(--transition-fast), background-color var(--transition-fast);
+      }
+
+      .btn-download-action:hover {
+        background-color: var(--lime-light);
+        transform: translate(-1px, -1px);
+      }
+
+      /* PDF Canvas Scroll Container */
+      .pdf-viewport {
+        flex-grow: 1;
+        overflow-y: auto;
+        overflow-x: auto;
+        padding: 24px 16px 48px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 20px;
+        position: relative;
+        overflow-anchor: none;
+      }
+
+      .pdf-page-box {
+        background-color: #ffffff;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.45), 0 0 1px rgba(0, 0, 0, 0.3);
+        border-radius: 2px;
+        line-height: 0;
+        overflow: hidden;
+        transition: transform 0.15s ease-out;
+      }
+
+      .pdf-page-box canvas {
+        display: block;
+        max-width: 100%;
+        height: auto;
+      }
+
+      /* Loading State */
+      .viewer-loading {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 16px;
+        text-align: center;
+      }
+
+      .viewer-spinner {
+        width: 48px;
+        height: 48px;
+        border: 4px solid rgba(255, 255, 255, 0.2);
+        border-top-color: var(--lime);
+        border-radius: 50%;
+        animation: spin 0.8s linear infinite;
+      }
+
+      @keyframes spin {
+        to { transform: rotate(360deg); }
+      }
+
+      .viewer-loading-text {
+        font-family: var(--font-display);
+        font-size: 0.95rem;
+        font-weight: 700;
+        color: #f1f3f4;
+      }
+
+      /* Responsive */
+      @media (max-width: 768px) {
+        .doc-title {
+          display: none;
+        }
+        .zoom-controls {
+          display: none;
+        }
+        .viewer-toolbar {
+          padding: 8px 12px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Top Toolbar -->
+    <header class="viewer-toolbar">
+      <div class="toolbar-left">
+        <a href="/#jdih" class="btn-back-home" id="btn-back-home" title="Kembali ke Katalog JDIH">
+          <span aria-hidden="true">←</span>
+          <span>Katalog JDIH</span>
+        </a>
+        <div class="doc-info">
+          <div class="doc-nomor" id="toolbar-nomor">Memuat dokumen...</div>
+          <div class="doc-title" id="toolbar-title">Portal Regulasi Resmi Inspektorat Jenderal BEM PKN STAN</div>
+        </div>
+      </div>
+
+      <div class="toolbar-center">
+        <span class="page-counter-badge" id="toolbar-counter">Halaman ... / ...</span>
+        <div class="zoom-controls">
+          <button type="button" class="btn-zoom" id="btn-zoom-out" title="Perkecil (-)">−</button>
+          <span class="zoom-level" id="zoom-text">100%</span>
+          <button type="button" class="btn-zoom" id="btn-zoom-in" title="Perbesar (+)">+</button>
+          <button type="button" class="btn-zoom" id="btn-zoom-reset" title="Sesuaikan Lebar">⛶</button>
+        </div>
+      </div>
+
+      <div class="toolbar-right">
+        <button type="button" class="btn-download-action" id="btn-download-viewer">
+          <span aria-hidden="true">⬇</span>
+          <span>Unduh PDF</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Viewport -->
+    <main class="pdf-viewport" id="pdf-viewport">
+      <div class="viewer-loading" id="viewer-loading">
+        <div class="viewer-spinner"></div>
+        <p class="viewer-loading-text" id="viewer-loading-text">Mempersiapkan dokumen resmi...</p>
+      </div>
+      <div id="pages-container" style="display: none; display: flex; flex-direction: column; align-items: center; gap: 20px;"></div>
+    </main>
+
+    <script define:vars={{ peraturanList }}>
+      window.__PERATURAN_DB__ = peraturanList;
+    </script>
+
+    <script>
+      let currentZoom = 1.0;
+      let targetDoc: any = null;
+      let activePdfDoc: any = null;
+      let renderedPages = new Set();
+      let activeRenderTasks: any[] = [];
+      let basePageWidth = 800;
+
+      const viewport = document.getElementById('pdf-viewport');
+      const pagesContainer = document.getElementById('pages-container');
+      const loadingState = document.getElementById('viewer-loading');
+      const loadingText = document.getElementById('viewer-loading-text');
+      const toolbarNomor = document.getElementById('toolbar-nomor');
+      const toolbarTitle = document.getElementById('toolbar-title');
+      const toolbarCounter = document.getElementById('toolbar-counter');
+      const zoomText = document.getElementById('zoom-text');
+      const btnZoomIn = document.getElementById('btn-zoom-in');
+      const btnZoomOut = document.getElementById('btn-zoom-out');
+      const btnZoomReset = document.getElementById('btn-zoom-reset');
+      const btnDownload = document.getElementById('btn-download-viewer');
+
+      function getDocIdFromUrl(): string {
+        const params = new URLSearchParams(window.location.search);
+        const queryId = params.get('id');
+        if (queryId) return queryId;
+
+        const hash = window.location.hash.replace('#', '').trim();
+        if (hash) return hash;
+
+        return 'art-ormawa-2024';
+      }
+
+      function updateDocHeader(doc: any) {
+        if (!doc) return;
+        document.title = `${doc.nomor} - ${doc.judul} | JDIH Itjen BEM PKN STAN`;
+        if (toolbarNomor) toolbarNomor.textContent = doc.nomor || doc.kategori;
+        if (toolbarTitle) toolbarTitle.textContent = doc.judul;
+      }
+
+      async function triggerDownload() {
+        if (!targetDoc) return;
+        const itemId = targetDoc.id;
+        const fileName = targetDoc.pdfUrl ? targetDoc.pdfUrl.split('/').pop() : `${itemId}.pdf`;
+
+        try {
+          const res = await fetch(`/pdf-data/${itemId}.json`);
+          if (res.ok) {
+            const payload = await res.json();
+            if (payload && payload.base64) {
+              const binary = atob(payload.base64);
+              const bytes = new Uint8Array(binary.length);
+              for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+              const blob = new Blob([bytes], { type: 'application/pdf' });
+              const url = URL.createObjectURL(blob);
+              const a = document.createElement('a');
+              a.href = url;
+              a.download = fileName;
+              document.body.appendChild(a);
+              a.click();
+              document.body.removeChild(a);
+              setTimeout(() => URL.revokeObjectURL(url), 10000);
+              return;
+            }
+          }
+        } catch (e) {}
+
+        if (targetDoc.pdfUrl) {
+          const a = document.createElement('a');
+          a.href = targetDoc.pdfUrl;
+          a.download = fileName;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+        }
+      }
+
+      async function loadPdf() {
+        const id = getDocIdFromUrl();
+        const list = (window as any).__PERATURAN_DB__ || [];
+        targetDoc = list.find((p: any) => p.id === id) || list[0];
+
+        if (!targetDoc) {
+          if (loadingText) loadingText.textContent = 'Dokumen regulasi tidak ditemukan.';
+          return;
+        }
+
+        updateDocHeader(targetDoc);
+
+        if (window.pdfjsLib) {
+          window.pdfjsLib.GlobalWorkerOptions.workerSrc = '/pdf.worker.min.js';
+        }
+
+        let pdfData: any = null;
+
+        // 1. Ambil data mandiri dari JSON
+        try {
+          if (loadingText) loadingText.textContent = 'Mengambil data dokumen...';
+          const res = await fetch(`/pdf-data/${targetDoc.id}.json`);
+          if (res.ok) {
+            const payload = await res.json();
+            if (payload && payload.base64) {
+              const binary = atob(payload.base64);
+              const bytes = new Uint8Array(binary.length);
+              for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+              pdfData = { data: bytes };
+            }
+          }
+        } catch (err) {
+          console.warn('[Viewer] Gagal cache data, mencoba URL:', err);
+        }
+
+        // 2. Fallback jika JSON gagal
+        if (!pdfData && targetDoc.pdfUrl) {
+          pdfData = {
+            url: targetDoc.pdfUrl,
+            disableRange: true,
+            disableAutoFetch: false
+          };
+        }
+
+        try {
+          if (loadingText) loadingText.textContent = 'Merender halaman dokumen...';
+          const pdfjs = (window as any).pdfjsLib;
+          const loadingTask = pdfjs.getDocument(pdfData);
+          const pdfDoc = await loadingTask.promise;
+          activePdfDoc = pdfDoc;
+
+          const numPages = pdfDoc.numPages;
+          if (toolbarCounter) toolbarCounter.textContent = `Halaman 1 / ${numPages}`;
+
+          if (loadingState) loadingState.style.display = 'none';
+          if (pagesContainer) {
+            pagesContainer.innerHTML = '';
+            pagesContainer.style.display = 'flex';
+          }
+
+          // Hitung lebar render awal sesuai viewport
+          const availableWidth = (viewport?.clientWidth || window.innerWidth) - 48;
+          basePageWidth = Math.max(340, Math.min(880, availableWidth));
+          const pixelRatio = window.devicePixelRatio || 1;
+
+          // Dapatkan rasio aspek halaman 1 untuk dimensi placeholder awal yang stabil
+          const firstPageDoc = await pdfDoc.getPage(1);
+          const firstUnscaledVp = firstPageDoc.getViewport({ scale: 1 });
+          const initialPageHeight = Math.floor(basePageWidth * (firstUnscaledVp.height / firstUnscaledVp.width));
+
+          // Buat placeholder wrapper untuk semua halaman dengan tinggi awal agar tidak terjadi layout shift
+          for (let p = 1; p <= numPages; p++) {
+            const box = document.createElement('div');
+            box.className = 'pdf-page-box';
+            box.id = `page-box-${p}`;
+            box.style.minHeight = `${initialPageHeight}px`;
+            box.style.width = `${basePageWidth}px`;
+
+            const canvas = document.createElement('canvas');
+            canvas.id = `canvas-page-${p}`;
+            box.appendChild(canvas);
+            pagesContainer?.appendChild(box);
+          }
+
+          // Pastikan viewport selalu berada di puncak (halaman 1) sejak awal
+          if (viewport) {
+            viewport.scrollTop = 0;
+          }
+
+          async function renderPage(p: number) {
+            if (renderedPages.has(p)) return;
+            renderedPages.add(p);
+
+            const page = await pdfDoc.getPage(p);
+            const canvas = document.getElementById(`canvas-page-${p}`) as HTMLCanvasElement;
+            if (!canvas) return;
+
+            const unscaled = page.getViewport({ scale: 1 });
+            const targetWidth = basePageWidth * currentZoom;
+            const scale = targetWidth / unscaled.width;
+            const viewportObj = page.getViewport({ scale });
+
+            canvas.width = Math.floor(viewportObj.width * pixelRatio);
+            canvas.height = Math.floor(viewportObj.height * pixelRatio);
+            canvas.style.width = `${Math.floor(viewportObj.width)}px`;
+            canvas.style.height = `${Math.floor(viewportObj.height)}px`;
+
+            const ctx = canvas.getContext('2d');
+            if (ctx) {
+              ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+              const task = page.render({
+                canvasContext: ctx,
+                viewport: viewportObj
+              });
+              activeRenderTasks.push(task);
+              await task.promise;
+            }
+          }
+
+          // 1. Render halaman 1 seketika
+          await renderPage(1);
+
+          // Pastikan kembali scroll tetap berada di halaman 1 setelah render
+          if (viewport) {
+            viewport.scrollTop = 0;
+          }
+          if (toolbarCounter) {
+            toolbarCounter.textContent = `Halaman 1 / ${numPages}`;
+          }
+
+          // Indikator halaman akurat berdasarkan posisi scroll aktual (bukan perkiraan observer)
+          function updateActivePageIndicator() {
+            if (!viewport || !activePdfDoc) return;
+            const vpRect = viewport.getBoundingClientRect();
+            const checkY = vpRect.top + Math.min(220, vpRect.height / 3);
+
+            const boxes = document.querySelectorAll('.pdf-page-box');
+            let activePage = 1;
+            for (let i = 0; i < boxes.length; i++) {
+              const bRect = boxes[i].getBoundingClientRect();
+              if (bRect.top <= checkY && bRect.bottom > checkY) {
+                activePage = i + 1;
+                break;
+              }
+            }
+            if (toolbarCounter) {
+              toolbarCounter.textContent = `Halaman ${activePage} / ${numPages}`;
+            }
+          }
+
+          viewport?.addEventListener('scroll', updateActivePageIndicator, { passive: true });
+
+          // 2. Lazy render sisa halaman saat mendekati area pandang
+          if ('IntersectionObserver' in window && viewport) {
+            const observer = new IntersectionObserver((entries) => {
+              entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                  const match = entry.target.id.match(/page-box-(\d+)/);
+                  if (match) {
+                    const pageNum = parseInt(match[1], 10);
+                    renderPage(pageNum);
+                  }
+                }
+              });
+            }, {
+              root: viewport,
+              rootMargin: '400px 0px',
+              threshold: 0.05
+            });
+
+            document.querySelectorAll('.pdf-page-box').forEach(el => observer.observe(el));
+          }
+
+          // 3. Render sisa halaman bertahap di background tanpa menggeser scroll
+          for (let p = 2; p <= numPages; p++) {
+            await renderPage(p);
+          }
+
+        } catch (err: any) {
+          if (loadingState) loadingState.style.display = 'flex';
+          if (loadingText) {
+            loadingText.innerHTML = `
+              <span style="color: #ff6b6b;">Gagal membuka dokumen PDF:</span><br/>
+              <small>${err?.message || err}</small>
+            `;
+          }
+        }
+      }
+
+      function updateZoom(newZoom: number) {
+        currentZoom = Math.max(0.6, Math.min(2.0, newZoom));
+        if (zoomText) zoomText.textContent = `${Math.round(currentZoom * 100)}%`;
+        
+        // Re-render semua halaman yang sudah terbuka
+        renderedPages.clear();
+        if (activePdfDoc) {
+          const numPages = activePdfDoc.numPages;
+          for (let p = 1; p <= numPages; p++) {
+            const canvas = document.getElementById(`canvas-page-${p}`) as HTMLCanvasElement;
+            if (canvas) {
+              activePdfDoc.getPage(p).then((page: any) => {
+                const unscaled = page.getViewport({ scale: 1 });
+                const targetWidth = basePageWidth * currentZoom;
+                const scale = targetWidth / unscaled.width;
+                const vp = page.getViewport({ scale });
+                const pr = window.devicePixelRatio || 1;
+
+                canvas.width = Math.floor(vp.width * pr);
+                canvas.height = Math.floor(vp.height * pr);
+                canvas.style.width = `${Math.floor(vp.width)}px`;
+                canvas.style.height = `${Math.floor(vp.height)}px`;
+
+                const ctx = canvas.getContext('2d');
+                if (ctx) {
+                  ctx.setTransform(pr, 0, 0, pr, 0, 0);
+                  page.render({ canvasContext: ctx, viewport: vp });
+                }
+              });
+            }
+          }
+        }
+      }
+
+      if (btnZoomIn) {
+        btnZoomIn.addEventListener('click', () => updateZoom(currentZoom + 0.15));
+      }
+      if (btnZoomOut) {
+        btnZoomOut.addEventListener('click', () => updateZoom(currentZoom - 0.15));
+      }
+      if (btnZoomReset) {
+        btnZoomReset.addEventListener('click', () => updateZoom(1.0));
+      }
+      if (btnDownload) {
+        btnDownload.addEventListener('click', triggerDownload);
+      }
+
+      // Mulai inisialisasi dokumen
+      document.addEventListener('DOMContentLoaded', loadPdf);
+      if (document.readyState === 'complete' || document.readyState === 'interactive') {
+        loadPdf();
+      }
+    </script>
+  </body>
+</html>

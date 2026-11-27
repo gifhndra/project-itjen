@@ -1,0 +1,226 @@
+[
+  {
+    "id": "se-05-2026",
+    "kategori": "Surat Edaran Presiden Mahasiswa BEM PKN STAN",
+    "nomor": "Nomor SE-5/BEM/2026",
+    "judul": "Pemakaian Jaket Badan Eksekutif Mahasiswa Politeknik Keuangan Negara STAN",
+    "tahun": 2026,
+    "status": "Berlaku",
+    "ringkasan": "Menetapkan standar penggunaan Jaket BEM sebagai atribut resmi representasi pengurus dalam kegiatan kedinasan serta himbauan penggunaan setiap hari Senin perkuliahan aktif.",
+    "pdfUrl": "/peraturan/se-05-2026.pdf"
+  },
+  {
+    "id": "se-04-2026",
+    "kategori": "Surat Edaran Presiden Mahasiswa BEM PKN STAN",
+    "nomor": "Nomor SE-4/BEM/2026",
+    "judul": "Pemakaian Jaket Badan Eksekutif Mahasiswa Politeknik Keuangan Negara STAN",
+    "tahun": 2026,
+    "status": "Berlaku",
+    "ringkasan": "Mengatur ketentuan kewajiban dan tata tertib pemakaian Jaket BEM sebagai atribut resmi bagi seluruh pengurus BEM PKN STAN dalam agenda kedinasan kampus.",
+    "pdfUrl": "/peraturan/se-04-2026.pdf"
+  },
+  {
+    "id": "perpresma-02-2025",
+    "kategori": "Perpresma BEM PKN STAN",
+    "nomor": "Nomor 02 Tahun 2025",
+    "judul": "Hak, Kewajiban, dan Disiplin Pengurus Badan Eksekutif Mahasiswa Politeknik Keuangan Negara STAN",
+    "tahun": 2025,
+    "status": "Berlaku",
+    "ringkasan": "Mengatur hak, kewajiban, larangan, mekanisme penegakan disiplin, prosedur pemeriksaan oleh Inspektorat Jenderal, hingga sistem saldo dan pengurangan poin pelanggaran bagi pengurus BEM.",
+    "pdfUrl": "/peraturan/perpresma-02-2025.pdf"
+  },
+  {
+    "id": "kepresma-02-2025",
+    "kategori": "Kepresma BEM PKN STAN",
+    "nomor": "Nomor 02 Tahun 2025",
+    "judul": "Manajemen Risiko dan Pengelolaan Kinerja Badan Eksekutif Mahasiswa Politeknik Keuangan Negara STAN",
+    "tahun": 2025,
+    "status": "Berlaku",
+    "ringkasan": "Menetapkan petunjuk pelaksanaan manajemen risiko terstruktur, matriks analisis 5x5, dan tata kelola evaluasi kinerja triwulanan di lingkungan BEM PKN STAN.",
+    "pdfUrl": "/peraturan/kepresma-02-2025.pdf"
+  },
+  {
+    "id": "adart-bem-2025",
+    "kategori": "AD/ART BEM PKN STAN",
+    "nomor": "Ketetapan Kongres Mahasiswa No. 02/KONGRES/2025",
+    "judul": "Anggaran Dasar dan Anggaran Rumah Tangga Badan Eksekutif Mahasiswa PKN STAN",
+    "tahun": 2025,
+    "status": "Berlaku",
+    "ringkasan": "Mengatur kewenangan Presiden Mahasiswa, jajaran Kementerian, kedudukan independen Inspektorat Jenderal, serta tata kerja kabinet.",
+    "menimbang": [
+      "Bahwa BEM PKN STAN berfungsi sebagai lembaga eksekutif tertinggi yang mengemban amanah kemaslahatan mahasiswa.",
+      "Bahwa diperlukan pembagian wewenang yang tegas antara kementerian operasional dan badan pengawas independen.",
+      "Bahwa kedudukan Inspektorat Jenderal perlu diatur secara komprehensif dalam struktur konstitusi BEM."
+    ],
+    "bab": [
+      {
+        "judul": "BAB I - KEDUDUKAN DAN STRUKTUR EKSEKUTIF",
+        "pasal": [
+          {
+            "nomor": "Pasal 1",
+            "isi": "BEM PKN STAN dipimpin oleh Presiden Mahasiswa dan Wakil Presiden Mahasiswa yang dipilih langsung melalui Pemilihan Umum Raya (Pemira)."
+          },
+          {
+            "nomor": "Pasal 2",
+            "isi": "Dalam menjalankan tugas eksekutif, Presiden Mahasiswa dibantu oleh Menteri-Menteri Koordinator, Menteri, dan Kepala Badan/Biro Khusus."
+          }
+        ]
+      },
+      {
+        "judul": "BAB II - KEDUDUKAN INSPEKTORAT JENDERAL",
+        "pasal": [
+          {
+            "nomor": "Pasal 3",
+            "isi": "Inspektorat Jenderal BEM PKN STAN adalah organ pengawas internal yang bersifat independen, berkedudukan di bawah dan bertanggung jawab kepada Presiden Mahasiswa serta menyampaikan laporan berkala kepada Kongres Mahasiswa."
+          },
+          {
+            "nomor": "Pasal 4",
+            "isi": "Inspektorat Jenderal berwenang melakukan audit program kerja, audit kepatuhan regulasi, pengawasan integritas anggota, dan mengelola Whistleblowing System (WBS)."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "se-01-2025",
+    "kategori": "Surat Edaran Presiden Mahasiswa BEM PKN STAN",
+    "nomor": "Nomor SE-1/BEM/2026",
+    "judul": "Perubahan atas Surat Edaran Nomor SE-06/BEM/2025 tentang Ketentuan Kehadiran dan Penilaian Kepatuhan pada Agenda Program Kerja Kementerian",
+    "tahun": 2025,
+    "status": "Berlaku",
+    "ringkasan": "Mengatur ketentuan penyampaian konfirmasi kehadiran kegiatan program kerja kementerian menjadi wajib disampaikan paling lambat 2 jam sebelum kegiatan kepada PIC Staf Inspektorat Jenderal.",
+    "pdfUrl": "/peraturan/se-01-2025.pdf"
+  },
+  {
+    "id": "perdir-12-2024",
+    "kategori": "Perdir PKN STAN",
+    "nomor": "Nomor 12 Tahun 2024",
+    "judul": "Pedoman Umum Organisasi Kemahasiswaan Politeknik Keuangan Negara STAN",
+    "tahun": 2024,
+    "status": "Berlaku",
+    "ringkasan": "Mengatur landasan hukum, struktur, hak, kewajiban, dan tata kelola organisasi kemahasiswaan intra-kampus PKN STAN.",
+    "menimbang": [
+      "Bahwa untuk mengembangkan potensi kepemimpinan, penalaran, minat, dan bakat mahasiswa diperlukan wadah organisasi kemahasiswaan yang terstruktur dan akuntabel.",
+      "Bahwa dinamika tata kelola kampus kedinasan menuntut adanya standarisasi pembinaan dan pengawasan ormawa yang transparan.",
+      "Bahwa berdasarkan pertimbangan sebagaimana dimaksud, perlu menetapkan Peraturan Direktur tentang Pedoman Umum Organisasi Kemahasiswaan PKN STAN."
+    ],
+    "bab": [
+      {
+        "judul": "BAB I - KETENTUAN UMUM",
+        "pasal": [
+          {
+            "nomor": "Pasal 1",
+            "isi": "Dalam Peraturan Direktur ini yang dimaksud dengan: (1) Politeknik Keuangan Negara STAN, selanjutnya disebut PKN STAN, adalah perguruan tinggi kedinasan di bawah Kementerian Keuangan. (2) Organisasi Kemahasiswaan, selanjutnya disebut Ormawa, adalah wadah kegiatan ekstrakurikuler mahasiswa yang sah dan diakui secara resmi oleh Direktur PKN STAN."
+          },
+          {
+            "nomor": "Pasal 2",
+            "isi": "Ormawa berasaskan Pancasila, Undang-Undang Dasar Negara Republik Indonesia Tahun 1945, serta menjunjung tinggi nilai-nilai Kementerian Keuangan: Integritas, Profesionalisme, Sinergi, Pelayanan, dan Kesempurnaan."
+          }
+        ]
+      },
+      {
+        "judul": "BAB II - STRUKTUR DAN HUBUNGAN KELEMBAGAAN",
+        "pasal": [
+          {
+            "nomor": "Pasal 3",
+            "isi": "Hierarki dan tata hubungan antar-Ormawa di lingkungan PKN STAN dikoordinasikan secara otonom oleh Badan Eksekutif Mahasiswa (BEM) dan diawasi oleh Dewan Perwakilan Mahasiswa (DPM) serta Inspektorat Jenderal BEM PKN STAN."
+          },
+          {
+            "nomor": "Pasal 4",
+            "isi": "Setiap Ormawa wajib menyampaikan Laporan Pertanggungjawaban (LPJ) periodik kepada pihak kampus melalui pembina kemahasiswaan dengan tembusan kepada Inspektorat Jenderal BEM PKN STAN."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "art-ormawa-2024",
+    "kategori": "AD/ART Ormawa PKN STAN",
+    "nomor": "ART Ormawa PKN STAN 2024",
+    "judul": "Anggaran Rumah Tangga Organisasi Kemahasiswaan Politeknik Keuangan Negara STAN",
+    "tahun": 2024,
+    "status": "Berlaku",
+    "ringkasan": "Pedoman tatanan organisasi kemahasiswaan PKN STAN yang mengatur struktur hierarki lembaga, hak dan kewajiban pengurus, tata kelola keuangan, serta mekanisme pemilihan raya.",
+    "pdfUrl": "/peraturan/art-ormawa-2024.pdf"
+  },
+  {
+    "id": "perdir-05-2023",
+    "kategori": "Perdir PKN STAN",
+    "nomor": "Nomor 05 Tahun 2023",
+    "judul": "Kode Etik dan Tata Tertib Kehidupan Mahasiswa PKN STAN",
+    "tahun": 2023,
+    "status": "Berlaku",
+    "ringkasan": "Menetapkan norma disiplin, etika pergaulan kampus, larangan perpeloncoan, serta sanksi akademik dan moral bagi mahasiswa.",
+    "menimbang": [
+      "Bahwa mahasiswa PKN STAN dipersiapkan sebagai calon aparatur sipil negara yang berintegritas tinggi dan berkarakter unggul.",
+      "Bahwa diperlukan kepastian hukum mengenai norma perilaku dan penegakan disiplin mahasiswa di dalam maupun di luar kampus.",
+      "Bahwa Peraturan Direktur sebelumnya perlu disesuaikan dengan perkembangan tata kelola modern perguruan tinggi kedinasan."
+    ],
+    "bab": [
+      {
+        "judul": "BAB I - ASAS DAN KEWAJIBAN MAHASISWA",
+        "pasal": [
+          {
+            "nomor": "Pasal 1",
+            "isi": "Setiap mahasiswa PKN STAN wajib: (a) Menjunjung tinggi nama baik dan kehormatan almamater. (b) Mematuhi tata tertib jam malam, pakaian seragam kedinasan, dan etika komunikasi akademik."
+          },
+          {
+            "nomor": "Pasal 2",
+            "isi": "Mahasiswa dilarang keras melakukan segala bentuk intimidasi, kekerasan fisik, verbal, perpeloncoan dalam kegiatan kemahasiswaan, maupun tindakan pelecehan moral."
+          }
+        ]
+      },
+      {
+        "judul": "BAB II - PENGAWASAN DAN SANKSI DISIPLIN",
+        "pasal": [
+          {
+            "nomor": "Pasal 3",
+            "isi": "Pengawasan kepatuhan tata tertib dilakukan secara bersinergi antara Komisi Disiplin Mahasiswa, Pembina Asrama, dan kanal pengaduan Whistleblowing System (WBS) kemahasiswaan."
+          },
+          {
+            "nomor": "Pasal 4",
+            "isi": "Pelanggaran tata tertib diklasifikasikan menjadi: pelanggaran ringan, sedang, dan berat dengan sanksi mulai dari peringatan tertulis hingga pemberhentian tidak dengan hormat sebagai mahasiswa."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "adart-bem-2023",
+    "kategori": "AD/ART BEM PKN STAN",
+    "nomor": "Ketetapan Kongres Mahasiswa No. 04/KONGRES/2023",
+    "judul": "AD/ART BEM PKN STAN Periode Kabinet Pradipa",
+    "tahun": 2023,
+    "status": "Berlaku",
+    "ringkasan": "Pedoman tata kelola dan pedoman transisi organisasi BEM PKN STAN.",
+    "menimbang": [
+      "Bahwa kepengurusan organisasi memerlukan penyelarasan tata kelola yang berkesinambungan.",
+      "Bahwa AD/ART menjadi acuan kesinambungan organisasi kemahasiswaan."
+    ],
+    "bab": [
+      {
+        "judul": "BAB I - KETENTUAN PERALIHAN",
+        "pasal": [
+          {
+            "nomor": "Pasal 1",
+            "isi": "Segala peraturan turunan yang dibentuk berdasarkan naskah ini disesuaikan dengan AD/ART BEM PKN STAN Tahun 2025."
+          },
+          {
+            "nomor": "Pasal 2",
+            "isi": "Ketetapan ini berlaku sebagai pedoman transisi tata kelola organisasi kemahasiswaan."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "perpresma-01-2022",
+    "kategori": "Perpresma BEM PKN STAN",
+    "nomor": "Nomor 1 Tahun 2022",
+    "judul": "Sistem Rekrutmen Terbuka Kepanitiaan dalam Lingkungan BEM PKN STAN",
+    "tahun": 2022,
+    "status": "Berlaku",
+    "ringkasan": "Menetapkan pedoman proses seleksi dan rekrutmen terbuka kepanitiaan yang transparan, objektif, dan akuntabel di lingkungan BEM PKN STAN.",
+    "pdfUrl": "/peraturan/perpresma-01-2022.pdf"
+  }
+]

@@ -1,0 +1,203 @@
+[
+  {
+    "nim": "4112250209",
+    "nama": "Arga Pratama Wijaya",
+    "tgl": 16,
+    "bln": 6,
+    "tglLahir": "16 Juni",
+    "kementerian": "Inspektorat Jenderal",
+    "jabatan": "Auditor Muda Bidang Kebijakan",
+    "divisi": "Divisi Pengawasan Internal",
+    "fotoUrl": "",
+    "targetPoin": 100,
+    "totalPoin": 85,
+    "poin": [
+      {
+        "tanggal": "2025-02-14",
+        "kegiatan": "Pengawasan Pleno Rancangan Anggaran BEM PKN STAN",
+        "kategori": "Pengawasan Sidang",
+        "poin": 25,
+        "keterangan": "Hadir penuh dan menyusun matriks telaah rekomendasi"
+      },
+      {
+        "tanggal": "2025-02-28",
+        "kegiatan": "Audit Kinerja Triwulan I Kementerian Advokasi",
+        "kategori": "Audit Kinerja",
+        "poin": 30,
+        "keterangan": "Ketua tim pemeriksa dokumen keselarasan program kerja"
+      },
+      {
+        "tanggal": "2025-03-08",
+        "kegiatan": "Sosialisasi Tata Tertib & Whistleblowing System PKN STAN",
+        "kategori": "Edukasi Ormawa",
+        "poin": 15,
+        "keterangan": "Fasilitator materi alur pelaporan aman WBS"
+      },
+      {
+        "tanggal": "2025-03-20",
+        "kegiatan": "Rapat Koordinasi Rutin Internal Inspektorat Jenderal",
+        "kategori": "Kehadiran Rutin",
+        "poin": 15,
+        "keterangan": "Penyampaian progres audit kepatuhan regulasi"
+      }
+    ]
+  },
+  {
+    "nim": "4112250001",
+    "nama": "Muhammad Fikri Pratama",
+    "tgl": 10,
+    "bln": 8,
+    "tglLahir": "10 Agustus",
+    "kementerian": "",
+    "jabatan": "Presiden Mahasiswa",
+    "divisi": "",
+    "fotoUrl": "/images/anggota/dc715f5d14fa.webp",
+    "targetPoin": 100,
+    "totalPoin": 95,
+    "poin": [
+      {
+        "tanggal": "2025-02-01",
+        "kegiatan": "Pelantikan Pengurus BEM PKN STAN Periode 2025/2026",
+        "kategori": "Kegiatan Utama",
+        "poin": 50,
+        "keterangan": "Penetapan kabinet dan arahan umum kepengurusan ormawa"
+      },
+      {
+        "tanggal": "2025-03-01",
+        "kegiatan": "Rapat Pimpinan Gabungan Ormawa Tingkat Kampus",
+        "kategori": "Koordinasi Lembaga",
+        "poin": 45,
+        "keterangan": "Sinkronisasi kalender kerja ormawa bersama BLM dan BEM"
+      }
+    ]
+  },
+  {
+    "nim": "4112250101",
+    "nama": "Siti Rahma Azzahra",
+    "tgl": 22,
+    "bln": 11,
+    "tglLahir": "22 November",
+    "kementerian": "Inspektorat Jenderal",
+    "jabatan": "Penyidik Pratama",
+    "divisi": "Divisi Investigasi & Pengaduan (WBS)",
+    "fotoUrl": "",
+    "targetPoin": 100,
+    "totalPoin": 80,
+    "poin": [
+      {
+        "tanggal": "2025-02-10",
+        "kegiatan": "Verifikasi dan Klarifikasi Dokumen Laporan WBS No. 04/2025",
+        "kategori": "Investigasi Kasus",
+        "poin": 35,
+        "keterangan": "Pemeriksaan saksi dan bukti permulaan"
+      },
+      {
+        "tanggal": "2025-02-25",
+        "kegiatan": "Penyusunan Berita Acara Rekomendasi Disiplin Organisasi",
+        "kategori": "Laporan Hukum",
+        "poin": 25,
+        "keterangan": "Finalisasi draf putusan komisi etik"
+      },
+      {
+        "tanggal": "2025-03-15",
+        "kegiatan": "Piket Layanan Bantuan Whistleblowing System Kampus",
+        "kategori": "Layanan Publik",
+        "poin": 20,
+        "keterangan": "Penerimaan pengaduan hotline resmi"
+      }
+    ]
+  },
+  {
+    "nim": "4112250345",
+    "nama": "Bagus Dwi Pamungkas",
+    "tgl": 4,
+    "bln": 8,
+    "tglLahir": "4 Agustus",
+    "kementerian": "Kementerian Hukum & Regulasi",
+    "jabatan": "Analis Legal Drafting",
+    "divisi": "Divisi Kepatuhan Hukum & Regulasi",
+    "fotoUrl": "",
+    "targetPoin": 100,
+    "totalPoin": 95,
+    "poin": [
+      {
+        "tanggal": "2025-01-20",
+        "kegiatan": "Uji Sahih Rancangan Peraturan Presiden Mahasiswa",
+        "kategori": "Legislasi Ormawa",
+        "poin": 30,
+        "keterangan": "Pemeriksaan konsistensi hierarki regulasi kampus"
+      },
+      {
+        "tanggal": "2025-02-18",
+        "kegiatan": "Penyusunan Kodifikasi JDIH Peraturan BEM PKN STAN 2025",
+        "kategori": "Dokumentasi Regulasi",
+        "poin": 30,
+        "keterangan": "Digitalisasi naskah akademik dan nomor regulasi"
+      },
+      {
+        "tanggal": "2025-03-05",
+        "kegiatan": "Bimbingan Teknis Legal Drafting Pengurus Himpunan",
+        "kategori": "Pelatihan Regulasi",
+        "poin": 20,
+        "keterangan": "Narasumber perumusan AD/ART himpunan mahasiswa"
+      },
+      {
+        "tanggal": "2025-03-25",
+        "kegiatan": "Rapat Evaluasi Kepatuhan Regulasi Semester Genap",
+        "kategori": "Kehadiran Rutin",
+        "poin": 15,
+        "keterangan": "Penyampaian audit legalitas ormawa"
+      }
+    ]
+  },
+  {
+    "nim": "4112250488",
+    "nama": "Clara Anindya Putri",
+    "tgl": 10,
+    "bln": 3,
+    "tglLahir": "10 Maret",
+    "kementerian": "Inspektorat Jenderal",
+    "jabatan": "Staf Manajemen Kinerja",
+    "divisi": "Divisi Penjaminan Mutu & Manajemen Talenta",
+    "fotoUrl": "",
+    "targetPoin": 100,
+    "totalPoin": 70,
+    "poin": [
+      {
+        "tanggal": "2025-02-05",
+        "kegiatan": "Audit Kuesioner Kepuasan Mahasiswa Terhadap BEM PKN STAN",
+        "kategori": "Penjaminan Mutu",
+        "poin": 25,
+        "keterangan": "Analisis survei 1.200 responden mahasiswa"
+      },
+      {
+        "tanggal": "2025-02-22",
+        "kegiatan": "Rekapitulasi Indeks Keaktifan Pengurus Itjen Bulan Februari",
+        "kategori": "Evaluasi Poin",
+        "poin": 25,
+        "keterangan": "Sinkronisasi spreadsheet poin keaktifan"
+      },
+      {
+        "tanggal": "2025-03-12",
+        "kegiatan": "Lokakarya Peningkatan Kapasitas SDM Pengawas Muda",
+        "kategori": "Pengembangan Internal",
+        "poin": 20,
+        "keterangan": "Panitia pelaksana kegiatan upgrading"
+      }
+    ]
+  },
+  {
+    "nim": "4112250999",
+    "nama": "Rian Pratama Kusuma",
+    "tgl": 5,
+    "bln": 5,
+    "tglLahir": "5 Mei",
+    "kementerian": "Kementerian Komunikasi & Informasi",
+    "jabatan": "Staf Muda",
+    "divisi": "Media Kreatif",
+    "fotoUrl": "",
+    "targetPoin": 100,
+    "totalPoin": 0,
+    "poin": []
+  }
+]

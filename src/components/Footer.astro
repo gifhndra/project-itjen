@@ -1,0 +1,351 @@
+---
+import Checkerboard from './decorations/Checkerboard.astro';
+import RetroStars from './decorations/RetroStars.astro';
+import { SITE_CONFIG } from '../config/site';
+
+const currentYear = new Date().getFullYear();
+---
+
+<footer class="footer-section">
+  <!-- Top decorative checkerboard -->
+  <Checkerboard height="10px" variant="navylime" />
+
+  <div class="container footer-container">
+    <!-- Brand & Identity Column -->
+    <div class="footer-brand-col">
+      <div class="footer-logo-row">
+        <img
+          src="/logo-itjen.png"
+          alt="Logo Inspektorat Jenderal BEM PKN STAN"
+          class="footer-logo-img"
+          width="48"
+          height="48"
+          loading="lazy"
+        />
+        <div class="footer-title-box">
+          <span class="footer-title">INSPEKTORAT JENDERAL</span>
+          <span class="footer-sub">{SITE_CONFIG.cabinet} — {SITE_CONFIG.period}</span>
+        </div>
+      </div>
+
+      <p class="footer-bio">
+        Lembaga pengawas internal BEM PKN STAN yang berkomitmen mengawal transparansi, kepatuhan konstitusi ormawa, dan keadilan etika organisasi mahasiswa.
+      </p>
+
+      <div class="footer-address-box">
+        <span class="address-icon" aria-hidden="true">📍</span>
+        <address class="address-text">
+          {SITE_CONFIG.address}
+        </address>
+      </div>
+    </div>
+
+    <!-- Quick Navigation Column -->
+    <div class="footer-nav-col">
+      <h3 class="footer-col-heading">NAVIGASI SITUS</h3>
+      <ul class="footer-links-list">
+        <li><a href="#hero" class="footer-link">Beranda Utama</a></li>
+        <li><a href="#jdih" class="footer-link">JDIH Peraturan Ormawa</a></li>
+        <li><a href="#poin" class="footer-link">Pengecekan Poin Keaktifan</a></li>
+        <li><a href="#kontak" class="footer-link">Direktori Kontak PIC</a></li>
+        <li>
+          <button type="button" class="footer-link-btn open-wbs-trigger">
+            Pengaduan WBS Resmi
+          </button>
+        </li>
+      </ul>
+    </div>
+
+    <!-- Regulatory Foundations Column -->
+    <div class="footer-docs-col">
+      <h3 class="footer-col-heading">LANDASAN HUKUM</h3>
+      <ul class="footer-links-list">
+        <li><a href="#jdih/perdir-12-2024" class="footer-link">Perdir Ormawa No. 12/2024</a></li>
+        <li><a href="#jdih/adart-bem-2025" class="footer-link">AD/ART BEM PKN STAN 2025</a></li>
+        <li><a href="#jdih/perpresma-01-2025" class="footer-link">Perpresma Tugas Pokok Itjen</a></li>
+        <li><a href="#jdih/kepresma-08-2025" class="footer-link">Pedoman Whistleblowing System</a></li>
+      </ul>
+    </div>
+
+    <!-- External & Security Badges Column -->
+    <div class="footer-extra-col">
+      <h3 class="footer-col-heading">KEAMANAN & PRIVASI</h3>
+      <div class="footer-badge-card card-retro">
+        <div class="badge-card-content">
+          <strong>100% ENKRIPSI & ANONIMITAS</strong>
+          <p>Seluruh transmisi pengaduan dijamin kerahasiaannya di bawah sumpah auditor Itjen.</p>
+        </div>
+      </div>
+
+      <div class="footer-social-row">
+        <a
+          href={`https://instagram.com/${SITE_CONFIG.instagram}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="social-btn"
+          aria-label="Instagram Resmi Itjen BEM PKN STAN"
+        >
+          <span>Instagram</span>
+          <span aria-hidden="true">↗</span>
+        </a>
+        <a
+          href={`mailto:${SITE_CONFIG.email}`}
+          class="social-btn"
+          aria-label="Email Resmi Itjen BEM PKN STAN"
+        >
+          <span>Email</span>
+          <span aria-hidden="true">✉</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Copyright Bar -->
+  <div class="footer-bottom-bar">
+    <div class="container bottom-bar-inner">
+      <div class="bottom-copy">
+        © {currentYear} <strong>{SITE_CONFIG.organization}</strong>. Hak Cipta Dilindungi Undang-Undang.
+      </div>
+      <div class="bottom-decor" aria-hidden="true">
+        <span>PKN STAN</span>
+        <RetroStars size={12} color="var(--lime)" />
+        <span>BINTARO SEKTOR V</span>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .footer-section {
+    background-color: var(--navy-deep);
+    color: var(--cream);
+    position: relative;
+    border-top: var(--border-thick);
+  }
+
+  .footer-container {
+    padding-block: clamp(48px, 6vw, 72px);
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 40px;
+  }
+
+  @media (min-width: 680px) {
+    .footer-container {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .footer-container {
+      grid-template-columns: 1.4fr 0.9fr 1fr 1.1fr;
+      gap: 48px;
+    }
+  }
+
+  /* Brand Col */
+  .footer-logo-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .footer-logo-img {
+    width: 44px;
+    height: 44px;
+    aspect-ratio: 1 / 1;
+    object-fit: contain;
+    border-radius: var(--radius-xs);
+    flex-shrink: 0;
+  }
+
+  .footer-title-box {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .footer-title {
+    font-family: var(--font-display);
+    font-size: 1.05rem;
+    font-weight: 900;
+    color: var(--cream-pure);
+    letter-spacing: -0.01em;
+  }
+
+  .footer-sub {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--lime);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .footer-bio {
+    font-size: 0.85rem;
+    color: var(--cream);
+    opacity: 0.85;
+    line-height: 1.6;
+    margin-bottom: 20px;
+  }
+
+  .footer-address-box {
+    display: flex;
+    gap: 8px;
+    font-size: 0.8rem;
+    color: var(--sky-light);
+    line-height: 1.5;
+  }
+
+  .address-text {
+    font-style: normal;
+  }
+
+  /* Headings */
+  .footer-col-heading {
+    font-family: var(--font-display);
+    font-size: 0.825rem;
+    font-weight: 800;
+    color: var(--lime);
+    letter-spacing: 0.06em;
+    margin-bottom: 18px;
+    padding-bottom: 8px;
+    border-bottom: 1.5px dashed rgba(217, 224, 164, 0.3);
+  }
+
+  /* Links List */
+  .footer-links-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .footer-link {
+    font-size: 0.85rem;
+    color: var(--cream);
+    opacity: 0.85;
+    display: inline-block;
+    transition: color var(--transition-fast), transform var(--transition-fast);
+  }
+
+  .footer-link:hover {
+    color: var(--lime);
+    opacity: 1;
+    transform: translateX(3px);
+  }
+
+  .footer-link-btn {
+    background: none;
+    border: none;
+    padding: 0;
+    font: inherit;
+    font-size: 0.85rem;
+    color: var(--lime);
+    font-weight: 700;
+    cursor: pointer;
+    text-align: left;
+    transition: transform var(--transition-fast);
+  }
+
+  .footer-link-btn:hover {
+    transform: translateX(3px);
+    color: var(--cream-pure);
+  }
+
+  /* Badges Card */
+  .footer-badge-card {
+    background-color: var(--navy);
+    border: var(--border-thin);
+    border-color: var(--lime);
+    border-radius: var(--radius-sm);
+    padding: 12px;
+    display: flex;
+    gap: 10px;
+    margin-bottom: 18px;
+    box-shadow: 3px 3px 0px var(--lime);
+  }
+
+  .badge-card-icon {
+    font-size: 1.4rem;
+    flex-shrink: 0;
+  }
+
+  .badge-card-content strong {
+    display: block;
+    font-family: var(--font-display);
+    font-size: 0.68rem;
+    color: var(--lime);
+    margin-bottom: 2px;
+  }
+
+  .badge-card-content p {
+    font-size: 0.725rem;
+    color: var(--cream);
+    opacity: 0.85;
+    line-height: 1.4;
+    margin: 0;
+  }
+
+  /* Social row */
+  .footer-social-row {
+    display: flex;
+    gap: 10px;
+  }
+
+  .social-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    background-color: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(217, 224, 164, 0.3);
+    border-radius: var(--radius-sm);
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--cream);
+    transition: background-color var(--transition-fast), color var(--transition-fast);
+  }
+
+  .social-btn:hover {
+    background-color: var(--lime);
+    color: var(--navy);
+  }
+
+  /* Bottom Bar */
+  .footer-bottom-bar {
+    background-color: #081a23;
+    padding-block: 18px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  .bottom-bar-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    text-align: center;
+    font-size: 0.775rem;
+    color: var(--cream);
+    opacity: 0.8;
+  }
+
+  @media (min-width: 768px) {
+    .bottom-bar-inner {
+      flex-direction: row;
+      justify-content: space-between;
+      text-align: left;
+    }
+  }
+
+  .bottom-decor {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--font-display);
+    font-size: 0.65rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: var(--lime);
+  }
+</style>

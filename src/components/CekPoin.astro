@@ -1,0 +1,1226 @@
+---
+import mockDataAnggota from '../data/anggota.mock.json';
+import RetroStars from './decorations/RetroStars.astro';
+import Checkerboard from './decorations/Checkerboard.astro';
+
+const sheetsApiUrl = import.meta.env.PUBLIC_SHEETS_API_URL || '';
+
+const daftarBulan = [
+  "Januari", "Februari", "Maret", "April", "Mei", "Juni",
+  "Juli", "Agustus", "September", "Oktober", "November", "Desember"
+];
+---
+
+<section class="section-wrapper poin-section" id="poin">
+  <!-- Top decorative checkerboard strip -->
+  <Checkerboard height="10px" variant="navylime" />
+
+  <!-- Halftone dots background overlay -->
+  <div class="pattern-halftone-dots poin-bg-pattern" aria-hidden="true"></div>
+
+  <!-- Floating side stars decorations -->
+  <div class="poin-decor-star decor-star-left" aria-hidden="true">
+    <RetroStars size={34} color="var(--lime)" />
+  </div>
+  <div class="poin-decor-star decor-star-right" aria-hidden="true">
+    <RetroStars size={38} color="var(--navy)" />
+  </div>
+
+  <div class="container poin-container">
+    <!-- Header Section -->
+    <div class="section-header">
+      <div class="header-badge">
+        <span class="badge-retro badge-poin-header">
+          <RetroStars size={12} color="var(--navy)" />
+          <span>SISTEM EVALUASI & AKUNTABILITAS PENGURUS</span>
+        </span>
+      </div>
+      <h2 class="section-title">
+        REKAP POIN <span class="text-lime-highlight">KEAKTIFAN</span>
+      </h2>
+      <p class="section-subtitle">
+        Pantau pencapaian bobot keaktifan, rekapitulasi kehadiran sidang pleno, pelaksanaan audit, dan keterlibatan program kerja Anda di Inspektorat Jenderal.
+      </p>
+    </div>
+
+    <!-- Retro Terminal Shell (Inspired by Slide 9 & 10 Gadget Frame) -->
+    <div class="retro-device-shell card-retro">
+      <!-- Device Top Trim / Window Bar -->
+      <div class="device-bar">
+        <div class="device-controls" aria-hidden="true">
+          <span class="control-dot dot-red"></span>
+          <span class="control-dot dot-yellow"></span>
+          <span class="control-dot dot-green"></span>
+        </div>
+        <div class="device-title">PORTAL MONITORING POIN // VER.2.5</div>
+        <div class="device-network-badge">
+          <span class="status-indicator-live" aria-hidden="true"></span>
+          <span id="api-mode-tag">
+            {sheetsApiUrl ? 'ONLINE GOOGLE SHEETS' : 'DEMO MODE AKTIF'}
+          </span>
+        </div>
+      </div>
+
+      <!-- Checkerboard stripe on device -->
+      <Checkerboard height="6px" variant="navylime" />
+
+      <!-- Device Screen Area -->
+      <div class="device-screen">
+        <!-- FORM PENCARIAN -->
+        <div class="poin-form-wrapper" id="poin-form-container">
+          <div class="form-instructions">
+            <h3 class="form-heading">Cek Poin Saya</h3>
+            <p class="form-subtext">
+              Masukkan 10 digit Nomor Induk Mahasiswa (NIM) dan tanggal lahir Anda untuk verifikasi identitas pengurus.
+            </p>
+          </div>
+
+          <form id="form-cek-poin" class="poin-form" novalidate>
+            <div class="form-grid">
+              <!-- Input NIM -->
+              <div class="input-group">
+                <label for="poin-nim-input" class="label-retro">
+                  Nomor Induk Mahasiswa (NIM)
+                </label>
+                <div class="input-field-container">
+                  <span class="field-icon" aria-hidden="true">🪪</span>
+                  <input
+                    type="text"
+                    id="poin-nim-input"
+                    class="input-retro"
+                    placeholder="Contoh: 4112250209"
+                    maxlength="10"
+                    inputmode="numeric"
+                    autocomplete="off"
+                    required
+                    aria-describedby="nim-hint"
+                  />
+                </div>
+                <small id="nim-hint" class="input-hint">Wajib 10 digit angka numerik</small>
+              </div>
+
+              <!-- Input Tanggal & Bulan Lahir -->
+              <div class="input-group">
+                <label class="label-retro">
+                  Tanggal Lahir
+                </label>
+                <div class="dob-dropdowns-grid">
+                  <div class="dob-subgroup">
+                    <label for="poin-tgl-select" class="sublabel-retro">Tanggal</label>
+                    <select
+                      id="poin-tgl-select"
+                      class="input-retro select-retro"
+                      required
+                      aria-label="Pilih Tanggal Lahir"
+                      aria-describedby="dob-hint"
+                    >
+                      <option value="" disabled selected>Tanggal</option>
+                      {Array.from({ length: 31 }, (_, i) => i + 1).map((tgl) => (
+                        <option value={tgl}>{tgl}</option>
+                      ))}
+                    </select>
+                  </div>
+                  <div class="dob-subgroup">
+                    <label for="poin-bln-select" class="sublabel-retro">Bulan</label>
+                    <select
+                      id="poin-bln-select"
+                      class="input-retro select-retro"
+                      required
+                      aria-label="Pilih Bulan Lahir"
+                      aria-describedby="dob-hint"
+                    >
+                      <option value="" disabled selected>Bulan</option>
+                      {daftarBulan.map((bulan, idx) => (
+                        <option value={idx + 1}>{bulan}</option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+                <small id="dob-hint" class="input-hint">Pilih tanggal dan bulan kelahiran</small>
+              </div>
+            </div>
+
+            <!-- Submit Button & Feedback -->
+            <div class="form-actions">
+              <button
+                type="submit"
+                id="btn-submit-poin"
+                class="btn-retro btn-retro-navy btn-submit-poin"
+              >
+                <span id="btn-submit-text">Cek Poin Sekarang</span>
+                <span class="btn-submit-icon" aria-hidden="true">→</span>
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- STATE 1: LOADING SKELETON -->
+        <div class="poin-state-card" id="poin-state-loading" style="display: none;">
+          <div class="loading-spinner-wrapper">
+            <div class="retro-spinner" aria-hidden="true"></div>
+            <h4 class="loading-title">Memverifikasi Data Pengurus...</h4>
+            <p class="loading-desc">Mencocokkan NIM dan Tanggal Lahir dengan pangkalan data resmi.</p>
+          </div>
+        </div>
+
+        <!-- STATE 2: ERROR / NOT FOUND STATE -->
+        <div class="poin-state-card" id="poin-state-error" style="display: none;" role="alert">
+          <div class="state-icon-box error-icon-box" aria-hidden="true">⚠️</div>
+          <h4 class="state-error-title">Verifikasi Gagal</h4>
+          <p class="state-error-desc" id="poin-error-message">
+            Data tidak ditemukan atau kombinasi NIM dan Tanggal Lahir tidak cocok.
+          </p>
+          <div class="state-actions">
+            <button type="button" class="btn-retro btn-retro-sm" id="btn-retry-poin">
+              Cek Ulang Data
+            </button>
+          </div>
+        </div>
+
+        <!-- STATE 3: RESULT CARD (RETRO ID CARD + TIMELINE) -->
+        <div class="poin-result-card" id="poin-state-result" style="display: none;">
+          <!-- Top Member Banner / 3:4 Portrait Photo Frame -->
+          <div class="member-profile-header card-retro">
+            <div class="member-photo-frame">
+              <img
+                src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 800' width='600' height='800'%3E%3Crect width='100%25' height='100%25' fill='%230f2042'/%3E%3C/svg%3E"
+                alt="Foto Profil Anggota"
+                id="result-member-photo"
+                class="member-photo-portrait"
+                width="600"
+                height="800"
+                loading="lazy"
+              />
+            </div>
+
+            <div class="member-identity-info">
+              <div class="identity-badge-row">
+                <span class="badge-retro badge-division" id="result-member-divisi">
+                  Inspektorat Jenderal
+                </span>
+                <span class="badge-retro badge-level" id="result-tier-badge">
+                  Auditor Muda Bidang Kebijakan
+                </span>
+              </div>
+
+              <h3 class="member-name" id="result-member-name">Arga Pratama Wijaya</h3>
+              <div class="member-nim-row">
+                <span>NIM:</span>
+                <strong id="result-member-nim">4112250209</strong>
+                <span class="separator" aria-hidden="true">|</span>
+                <span>Tgl Lahir:</span>
+                <strong id="result-member-dob">16 Juni</strong>
+              </div>
+
+              <!-- Poin Score Box (Display Compact & Proporsional) -->
+              <div class="score-display-panel">
+                <div class="score-item">
+                  <span class="score-label">TOTAL PEROLEHAN POIN</span>
+                  <div class="score-value-row">
+                    <span class="score-number" id="result-total-poin">85</span>
+                    <span class="score-unit">POIN</span>
+                  </div>
+                </div>
+
+                <div class="target-progress-box">
+                  <div class="progress-labels">
+                    <span>Target Semester: <strong id="result-target-poin">100 Poin</strong></span>
+                    <span id="result-percent-label">85%</span>
+                  </div>
+                  <div class="progress-track" role="progressbar" aria-valuenow="85" aria-valuemin="0" aria-valuemax="100">
+                    <div class="progress-bar-fill" id="result-progress-fill" style="width: 85%;"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Rincian Aktivitas Poin (Tabel & Timeline) -->
+          <div class="poin-history-card card-retro">
+            <div class="history-header">
+              <div class="history-title-box">
+                <RetroStars size={16} color="var(--navy)" />
+                <h4 class="history-title">RINCIAN KEGIATAN & PEROLEHAN POIN</h4>
+              </div>
+              <span class="history-count" id="result-history-count">4 Kegiatan Tercatat</span>
+            </div>
+
+            <!-- Tabel Responsif dengan scroll horizontal halus -->
+            <div class="table-responsive">
+              <table class="poin-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Tanggal</th>
+                    <th scope="col">Nama Kegiatan</th>
+                    <th scope="col">Kategori</th>
+                    <th scope="col">Poin</th>
+                    <th scope="col">Keterangan</th>
+                  </tr>
+                </thead>
+                <tbody id="result-history-tbody">
+                  <!-- Dynamically populated -->
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Footer Check Again Button -->
+            <div class="result-footer-actions">
+              <button type="button" class="btn-retro btn-retro-sm" id="btn-check-another">
+                ← Cek Anggota Lain
+              </button>
+              <span class="result-disclaimer">
+                Jika terdapat selisih perolehan poin, silakan hubungi PIC Poin & Data di kontak bawah.
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom decorative checkerboard strip -->
+  <Checkerboard height="10px" variant="navylime" />
+</section>
+
+<!-- Data Mock & API URL Inject -->
+<script define:vars={{ mockDataAnggota, sheetsApiUrl }}>
+  window.__MOCK_ANGGOTA__ = mockDataAnggota;
+  window.__SHEETS_API_URL__ = sheetsApiUrl;
+</script>
+
+<style>
+  .poin-section {
+    background-color: var(--cream);
+    position: relative;
+    border-bottom: var(--border-thick);
+    overflow: hidden;
+  }
+
+  .poin-bg-pattern {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+    opacity: 0.15;
+  }
+
+  /* Ornamen Bintang di Sisi Kiri & Kanan */
+  .poin-decor-star {
+    position: absolute;
+    pointer-events: none;
+    z-index: 1;
+    opacity: 0.45;
+  }
+
+  .decor-star-left {
+    top: 15%;
+    left: clamp(12px, 3vw, 36px);
+  }
+
+  .decor-star-right {
+    bottom: 15%;
+    right: clamp(12px, 3vw, 36px);
+  }
+
+  .poin-container {
+    position: relative;
+    z-index: 2;
+  }
+
+  /* Header */
+  .section-header {
+    text-align: center;
+    max-width: 760px;
+    margin-inline: auto;
+    margin-bottom: clamp(24px, 4vw, 36px);
+  }
+
+  .header-badge {
+    margin-bottom: 12px;
+  }
+
+  .badge-poin-header {
+    background-color: var(--lime);
+    color: var(--navy);
+  }
+
+  .section-title {
+    font-size: clamp(1.65rem, 3.8vw, 2.7rem);
+    font-weight: 900;
+    color: var(--navy);
+    margin-bottom: 12px;
+  }
+
+  .text-lime-highlight {
+    background-color: var(--navy);
+    color: var(--lime);
+    padding: 0 8px;
+    border: var(--border-thick);
+    box-shadow: 3px 3px 0px var(--lime-dark);
+    display: inline-block;
+  }
+
+  .section-subtitle {
+    font-size: clamp(0.85rem, 1.8vw, 1rem);
+    color: var(--navy-muted);
+    line-height: 1.5;
+  }
+
+  /* Retro Device Shell */
+  .retro-device-shell {
+    max-width: 880px;
+    margin-inline: auto;
+    background-color: var(--navy-surface);
+    border: 2.5px solid var(--navy-deep);
+    box-shadow: 6px 6px 0px var(--navy);
+  }
+
+  .device-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 16px;
+    background-color: var(--navy-deep);
+    color: var(--cream);
+    gap: 10px;
+  }
+
+  .device-controls {
+    display: flex;
+    gap: 5px;
+  }
+
+  .control-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    border: 1px solid rgba(0,0,0,0.4);
+  }
+  .dot-red { background-color: #ff5f56; }
+  .dot-yellow { background-color: #ffbd2e; }
+  .dot-green { background-color: #27c93f; }
+
+  .device-title {
+    font-family: var(--font-display);
+    font-size: clamp(0.625rem, 1.4vw, 0.7rem);
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    color: var(--lime);
+  }
+
+  .device-network-badge {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: clamp(0.6rem, 1.3vw, 0.675rem);
+    font-weight: 700;
+    font-family: var(--font-display);
+    color: var(--sky-light);
+  }
+
+  .status-indicator-live {
+    width: 7px;
+    height: 7px;
+    background-color: #2ed573;
+    border-radius: 50%;
+  }
+
+  /* Device Screen Area */
+  .device-screen {
+    padding: clamp(14px, 3vw, 28px);
+    background-color: var(--cream);
+  }
+
+  /* Form Container */
+  .poin-form-wrapper {
+    background-color: var(--cream-pure);
+    border: var(--border-thick);
+    border-radius: var(--radius-md);
+    padding: clamp(16px, 3vw, 24px);
+    box-shadow: var(--shadow-retro-sm);
+  }
+
+  .form-heading {
+    font-size: clamp(1.15rem, 2.5vw, 1.35rem);
+    color: var(--navy);
+    margin-bottom: 4px;
+  }
+
+  .form-subtext {
+    font-size: clamp(0.825rem, 1.8vw, 0.88rem);
+    color: var(--navy-muted);
+    margin-bottom: 18px;
+    line-height: 1.5;
+  }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 14px;
+    margin-bottom: 16px;
+  }
+
+  @media (min-width: 640px) {
+    .form-grid {
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+  }
+
+  .input-field-container {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+
+  .field-icon {
+    position: absolute;
+    left: 12px;
+    font-size: 1rem;
+    pointer-events: none;
+    opacity: 0.7;
+  }
+
+  .input-field-container .input-retro {
+    padding-left: 38px;
+    padding-block: 10px;
+    min-height: 44px;
+    font-size: 0.9rem;
+  }
+
+  .dob-dropdowns-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .dob-subgroup {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .sublabel-retro {
+    display: block;
+    font-family: var(--font-display);
+    font-size: 0.675rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 4px;
+    color: var(--navy-muted);
+  }
+
+  select.select-retro {
+    cursor: pointer;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%230f2042' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+    padding-inline: 12px 28px;
+    padding-block: 10px;
+    min-height: 44px;
+    font-size: 0.875rem;
+  }
+
+  select.select-retro option {
+    background-color: var(--cream-pure);
+    color: var(--navy);
+  }
+
+  .input-hint {
+    display: block;
+    font-size: 0.725rem;
+    color: var(--navy-muted);
+    margin-top: 4px;
+  }
+
+  .form-actions {
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  .btn-submit-poin {
+    min-width: 200px;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .btn-submit-icon {
+    font-weight: 900;
+    transition: transform var(--transition-fast);
+  }
+
+  .btn-submit-poin:hover .btn-submit-icon {
+    transform: translateX(4px);
+  }
+
+  /* Loading State */
+  .poin-state-card {
+    text-align: center;
+    padding: clamp(32px, 6vw, 54px) 20px;
+    background-color: var(--cream-pure);
+    border: var(--border-thick);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-retro-sm);
+  }
+
+  .loading-spinner-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .retro-spinner {
+    width: 36px;
+    height: 36px;
+    border: 4px solid var(--navy);
+    border-top-color: var(--lime);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+
+  .loading-title {
+    font-size: 1.1rem;
+    color: var(--navy);
+    margin-bottom: 2px;
+  }
+
+  .loading-desc {
+    font-size: 0.85rem;
+    color: var(--navy-muted);
+  }
+
+  /* Error State */
+  .error-icon-box {
+    font-size: 2.2rem;
+    margin-bottom: 8px;
+  }
+
+  .state-error-title {
+    font-size: 1.2rem;
+    color: #d63031;
+    margin-bottom: 6px;
+  }
+
+  .state-error-desc {
+    font-size: 0.875rem;
+    color: var(--navy);
+    max-width: 440px;
+    margin-inline: auto;
+    margin-bottom: 18px;
+    line-height: 1.5;
+  }
+
+  /* Result Card Layout */
+  .poin-result-card {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .member-profile-header {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 18px;
+    padding: clamp(14px, 2.5vw, 20px);
+    background-color: var(--cream-pure);
+  }
+
+  @media (min-width: 640px) {
+    .member-profile-header {
+      grid-template-columns: 200px 1fr;
+      align-items: start;
+      gap: 24px;
+    }
+  }
+
+  /* 3:4 Portrait Member Photo Frame */
+  .member-photo-frame {
+    position: relative;
+    border: var(--border-thick);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    box-shadow: var(--shadow-retro-sm);
+    background-color: var(--navy);
+    width: 100%;
+    max-width: 160px;
+    margin-inline: auto;
+  }
+
+  @media (min-width: 640px) {
+    .member-photo-frame {
+      max-width: 200px;
+      margin-inline: 0;
+    }
+  }
+
+  .member-photo-portrait {
+    width: 100%;
+    aspect-ratio: 3 / 4;
+    max-width: 100%;
+    height: auto;
+    object-fit: cover;
+    object-position: center top;
+    display: block;
+  }
+
+  /* Member Info */
+  .identity-badge-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+
+  .badge-division {
+    background-color: var(--sky);
+    color: var(--navy);
+    font-size: 0.65rem;
+  }
+
+  .badge-level {
+    background-color: var(--lime);
+    color: var(--navy);
+    font-size: 0.65rem;
+  }
+
+  .member-name {
+    font-size: clamp(1.15rem, 2.2vw, 1.45rem);
+    color: var(--navy);
+    margin-bottom: 4px;
+    line-height: 1.25;
+  }
+
+  .member-nim-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.8rem;
+    color: var(--navy-muted);
+    margin-bottom: 12px;
+  }
+
+  .member-nim-row strong {
+    color: var(--navy);
+  }
+
+  .separator {
+    opacity: 0.4;
+  }
+
+  /* Score Box */
+  .score-display-panel {
+    background-color: var(--cream);
+    border: var(--border-thin);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    box-shadow: var(--shadow-retro-xs);
+  }
+
+  .score-label {
+    font-family: var(--font-display);
+    font-size: 0.65rem;
+    font-weight: 800;
+    color: var(--navy-muted);
+    letter-spacing: 0.05em;
+  }
+
+  .score-value-row {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    margin-block: 2px 8px;
+  }
+
+  .score-number {
+    font-family: var(--font-display);
+    font-size: clamp(1.75rem, 3.2vw, 2.3rem);
+    font-weight: 900;
+    color: var(--navy);
+    line-height: 1;
+  }
+
+  .score-unit {
+    font-family: var(--font-display);
+    font-size: 0.85rem;
+    font-weight: 800;
+    color: var(--sky-dark);
+  }
+
+  /* Progress Bar */
+  .target-progress-box {
+    padding-top: 8px;
+    border-top: 1px dashed var(--cream-border);
+  }
+
+  .progress-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.725rem;
+    color: var(--navy);
+    margin-bottom: 4px;
+    font-weight: 600;
+  }
+
+  .progress-track {
+    width: 100%;
+    height: 9px;
+    background-color: var(--cream-pure);
+    border: 1px solid var(--cream-border);
+    border-radius: var(--radius-pill);
+    overflow: hidden;
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    background-color: var(--navy);
+    border-radius: var(--radius-pill);
+    transition: width 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  /* Table History */
+  .poin-history-card {
+    padding: clamp(14px, 2.5vw, 20px);
+    background-color: var(--cream-pure);
+  }
+
+  .history-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1.5px dashed var(--cream-border);
+    gap: 8px;
+  }
+
+  .history-title-box {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .history-title {
+    font-size: clamp(0.75rem, 1.6vw, 0.825rem);
+    letter-spacing: 0.03em;
+    color: var(--navy);
+  }
+
+  .history-count {
+    font-size: 0.75rem;
+    color: var(--navy-muted);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .table-responsive {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    margin-bottom: 16px;
+  }
+
+  .poin-table {
+    width: 100%;
+    min-width: 520px;
+    border-collapse: collapse;
+    font-size: clamp(0.75rem, 1.5vw, 0.825rem);
+    text-align: left;
+  }
+
+  .poin-table th {
+    font-family: var(--font-display);
+    font-size: 0.675rem;
+    font-weight: 800;
+    color: var(--navy);
+    background-color: var(--cream);
+    padding: 10px 12px;
+    border: var(--border-thin);
+    text-transform: uppercase;
+  }
+
+  .poin-table td {
+    padding: 10px 12px;
+    border: var(--border-thin);
+    color: var(--navy);
+  }
+
+  .poin-table tr:nth-child(even) {
+    background-color: var(--cream-card);
+  }
+
+  .poin-badge-add {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 0.75rem;
+    color: var(--status-active-text);
+    background-color: var(--status-active-bg);
+    padding: 2px 6px;
+    border-radius: var(--radius-xs);
+    border: 1px solid var(--status-active-border);
+    display: inline-block;
+    white-space: nowrap;
+  }
+
+  .table-category-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 2px 8px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: var(--navy);
+    background-color: var(--lime-light);
+    border: 1px solid var(--lime-dark);
+    border-radius: var(--radius-pill);
+    line-height: 1.3;
+    white-space: nowrap;
+  }
+
+  .table-category-pill::before {
+    content: "";
+    display: inline-block;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background-color: var(--navy);
+    flex-shrink: 0;
+  }
+
+  .result-footer-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding-top: 14px;
+    border-top: 1.5px dashed var(--cream-border);
+  }
+
+  .result-disclaimer {
+    font-size: 0.725rem;
+    color: var(--navy-muted);
+  }
+</style>
+
+<script>
+  interface PoinItem {
+    tanggal: string;
+    kegiatan: string;
+    kategori: string;
+    poin: number;
+    keterangan: string;
+  }
+
+  interface MockAnggota {
+    nim: string;
+    nama: string;
+    tgl: number;
+    bln: number;
+    tglLahir: string;
+    kementerian: string;
+    jabatan: string;
+    divisi?: string;
+    fotoUrl?: string;
+    targetPoin?: number;
+    totalPoin?: number;
+    poin?: PoinItem[];
+  }
+
+  interface MemberData {
+    nim: string;
+    nama: string;
+    kementerian: string;
+    jabatan: string;
+    divisi?: string;
+    fotoUrl?: string;
+    targetPoin?: number;
+    totalPoin?: number;
+    tglLahir?: string;
+    poin?: PoinItem[];
+  }
+
+  declare global {
+    interface Window {
+      __MOCK_ANGGOTA__: MockAnggota[];
+      __SHEETS_API_URL__: string;
+    }
+  }
+
+  const form = document.getElementById('form-cek-poin') as HTMLFormElement | null;
+  const nimInput = document.getElementById('poin-nim-input') as HTMLInputElement | null;
+  const tglSelect = document.getElementById('poin-tgl-select') as HTMLSelectElement | null;
+  const blnSelect = document.getElementById('poin-bln-select') as HTMLSelectElement | null;
+  const btnSubmit = document.getElementById('btn-submit-poin') as HTMLButtonElement | null;
+  const btnSubmitText = document.getElementById('btn-submit-text');
+
+  const formContainer = document.getElementById('poin-form-container');
+  const stateLoading = document.getElementById('poin-state-loading');
+  const stateError = document.getElementById('poin-state-error');
+  const stateResult = document.getElementById('poin-state-result');
+  const elErrorMessage = document.getElementById('poin-error-message');
+
+  const btnRetry = document.getElementById('btn-retry-poin');
+  const btnCheckAnother = document.getElementById('btn-check-another');
+
+  function showState(state: 'form' | 'loading' | 'error' | 'result') {
+    if (formContainer) formContainer.style.display = state === 'form' ? 'block' : 'none';
+    if (stateLoading) stateLoading.style.display = state === 'loading' ? 'block' : 'none';
+    if (stateError) stateError.style.display = state === 'error' ? 'block' : 'none';
+    if (stateResult) stateResult.style.display = state === 'result' ? 'block' : 'none';
+  }
+
+  function showError(msg?: string) {
+    if (elErrorMessage) {
+      elErrorMessage.textContent = msg || "Data tidak ditemukan atau kombinasi NIM dan Tanggal Lahir tidak cocok.";
+    }
+    showState('error');
+  }
+
+  function getInitials(name: string): string {
+    const clean = (name || '').trim().replace(/[^a-zA-Z0-9\s]/g, '');
+    const words = clean.split(/\s+/).filter(Boolean);
+    if (words.length === 0) return 'IT';
+    if (words.length === 1) return words[0].substring(0, Math.min(2, words[0].length)).toUpperCase();
+    return (words[0][0] + words[words.length - 1][0]).toUpperCase();
+  }
+
+  function createInitialsAvatar(name: string): string {
+    const initials = getInitials(name);
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" width="600" height="800">
+      <defs>
+        <pattern id="retro-dots" x="0" y="0" width="24" height="24" patternUnits="userSpaceOnUse">
+          <circle cx="3" cy="3" r="1.5" fill="#19485f" opacity="0.6"/>
+        </pattern>
+      </defs>
+      <rect width="600" height="800" fill="#0f2042"/>
+      <rect width="600" height="800" fill="url(#retro-dots)"/>
+      <rect x="20" y="20" width="560" height="760" rx="16" fill="none" stroke="#daf25e" stroke-width="4" stroke-dasharray="10 6" opacity="0.4"/>
+      <circle cx="300" cy="360" r="140" fill="#19485f" stroke="#daf25e" stroke-width="6"/>
+      <text x="300" y="390" text-anchor="middle" dominant-baseline="middle" fill="#daf25e" font-family="'Unbounded', sans-serif, system-ui" font-weight="800" font-size="110" letter-spacing="2">${initials}</text>
+      <rect x="180" y="560" width="240" height="46" rx="6" fill="#daf25e"/>
+      <text x="300" y="588" text-anchor="middle" dominant-baseline="middle" fill="#0f2042" font-family="'Plus Jakarta Sans', sans-serif, system-ui" font-weight="800" font-size="18" letter-spacing="3">PENGURUS</text>
+    </svg>`;
+    return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+  }
+
+  function populateResult(data: MemberData) {
+    const elPhoto = document.getElementById('result-member-photo') as HTMLImageElement | null;
+    const elName = document.getElementById('result-member-name');
+    const elNim = document.getElementById('result-member-nim');
+    const elDob = document.getElementById('result-member-dob');
+    const elDivisi = document.getElementById('result-member-divisi');
+    const elTier = document.getElementById('result-tier-badge');
+    const elTotalPoin = document.getElementById('result-total-poin');
+    const elTargetPoin = document.getElementById('result-target-poin');
+    const elPercent = document.getElementById('result-percent-label');
+    const elFill = document.getElementById('result-progress-fill');
+    const elCount = document.getElementById('result-history-count');
+    const elTbody = document.getElementById('result-history-tbody');
+
+    if (elPhoto) {
+      const initialPlaceholder = createInitialsAvatar(data.nama || 'Anggota');
+      elPhoto.alt = data.nama ? `Foto Profil ${data.nama}` : 'Foto Profil Anggota';
+      elPhoto.onerror = () => {
+        elPhoto.src = initialPlaceholder;
+      };
+      if (data.fotoUrl && data.fotoUrl.trim()) {
+        elPhoto.src = data.fotoUrl.trim();
+      } else {
+        elPhoto.src = initialPlaceholder;
+      }
+    }
+
+    if (elName) elName.textContent = data.nama || '-';
+    if (elNim) elNim.textContent = data.nim || '-';
+    if (elDob) elDob.textContent = data.tglLahir || '-';
+
+    // Logika Badge:
+    // 1. Bila kementerian kosong (Presiden/Wapresma):
+    //    Badge biru berisi data.jabatan dan badge kuning TIDAK ditampilkan.
+    // 2. Bila kementerian ada:
+    //    Badge biru berisi data.kementerian dan badge kuning berisi data.jabatan.
+    const kementerian = (data.kementerian || '').trim();
+    const jabatan = (data.jabatan || '').trim();
+
+    if (!kementerian) {
+      if (elDivisi) {
+        elDivisi.textContent = jabatan || 'Anggota Ormawa';
+        elDivisi.style.display = 'inline-flex';
+      }
+      if (elTier) {
+        elTier.style.display = 'none';
+      }
+    } else {
+      if (elDivisi) {
+        elDivisi.textContent = kementerian;
+        elDivisi.style.display = 'inline-flex';
+      }
+      if (elTier) {
+        elTier.textContent = jabatan || 'Anggota';
+        elTier.style.display = 'inline-flex';
+      }
+    }
+
+    const target = data.targetPoin || 100;
+    const total = typeof data.totalPoin === 'number' ? data.totalPoin : 0;
+    const percent = Math.min(Math.round((total / target) * 100), 100);
+
+    if (elTotalPoin) elTotalPoin.textContent = String(total);
+    if (elTargetPoin) elTargetPoin.textContent = `${target} Poin`;
+    if (elPercent) elPercent.textContent = `${percent}%`;
+    if (elFill) elFill.style.width = `${percent}%`;
+
+    // Rincian Aktivitas Poin
+    const poinList = data.poin || [];
+    if (elCount) elCount.textContent = `${poinList.length} Kegiatan Tercatat`;
+    if (elTbody) {
+      if (poinList.length === 0) {
+        elTbody.innerHTML = `<tr><td colspan="5" style="text-align:center; padding: 18px; color: var(--navy-muted);">Belum ada kegiatan tercatat.</td></tr>`;
+      } else {
+        elTbody.innerHTML = poinList.map(item => `
+          <tr>
+            <td style="white-space: nowrap; font-weight: 600;">${item.tanggal || '-'}</td>
+            <td><strong>${item.kegiatan}</strong></td>
+            <td><span class="table-category-pill">${item.kategori}</span></td>
+            <td><span class="poin-badge-add">+${item.poin}</span></td>
+            <td style="color: var(--navy-muted); font-size: 0.775rem;">${item.keterangan || '-'}</td>
+          </tr>
+        `).join('');
+      }
+    }
+
+    showState('result');
+  }
+
+  // Filter input NIM agar hanya 10 digit numerik
+  if (nimInput) {
+    nimInput.addEventListener('input', () => {
+      nimInput.value = nimInput.value.replace(/\D/g, '').slice(0, 10);
+    });
+  }
+
+  // Form Submit Handler
+  if (form && nimInput && tglSelect && blnSelect) {
+    let lastSubmitTime = 0;
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const now = Date.now();
+      if (now - lastSubmitTime < 1000) {
+        alert("Mohon tunggu sesaat sebelum melakukan pengecekan kembali.");
+        return;
+      }
+      lastSubmitTime = now;
+
+      const nim = nimInput.value.trim();
+      const tglStr = tglSelect.value.trim();
+      const blnStr = blnSelect.value.trim();
+
+      if (!/^\d{10}$/.test(nim)) {
+        alert("NIM wajib terdiri dari tepat 10 digit angka numerik.");
+        nimInput.focus();
+        return;
+      }
+
+      if (!tglStr) {
+        alert("Silakan pilih Tanggal Lahir Anda.");
+        tglSelect.focus();
+        return;
+      }
+
+      if (!blnStr) {
+        alert("Silakan pilih Bulan Lahir Anda.");
+        blnSelect.focus();
+        return;
+      }
+
+      const tgl = parseInt(tglStr, 10);
+      const bln = parseInt(blnStr, 10);
+
+      if (isNaN(tgl) || tgl < 1 || tgl > 31 || isNaN(bln) || bln < 1 || bln > 12) {
+        alert("Pilihan tanggal atau bulan tidak valid.");
+        return;
+      }
+
+      showState('loading');
+      if (btnSubmit) btnSubmit.disabled = true;
+      if (btnSubmitText) btnSubmitText.textContent = "Memverifikasi...";
+
+      const apiUrl = window.__SHEETS_API_URL__;
+
+      // Jika ada API URL Apps Script, panggil API
+      if (apiUrl) {
+        try {
+          const fetchUrl = `${apiUrl}?nim=${encodeURIComponent(nim)}&tgl=${tgl}&bln=${bln}`;
+          const response = await fetch(fetchUrl);
+          const result = await response.json();
+
+          if (result && result.success && result.data) {
+            populateResult(result.data);
+          } else {
+            const errMsg = (result && result.message) ? result.message : "Data tidak ditemukan atau kombinasi NIM dan Tanggal Lahir tidak cocok.";
+            showError(errMsg);
+          }
+        } catch (err) {
+          console.warn("Gagal menghubungi API Google Apps Script, mencoba verifikasi data demo:", err);
+          checkLocalMock(nim, tgl, bln);
+        } finally {
+          if (btnSubmit) btnSubmit.disabled = false;
+          if (btnSubmitText) btnSubmitText.textContent = "Cek Poin Sekarang";
+        }
+      } else {
+        // Mode Demo Lokal
+        setTimeout(() => {
+          checkLocalMock(nim, tgl, bln);
+          if (btnSubmit) btnSubmit.disabled = false;
+          if (btnSubmitText) btnSubmitText.textContent = "Cek Poin Sekarang";
+        }, 400);
+      }
+    });
+  }
+
+  function checkLocalMock(nim: string, tgl: number, bln: number) {
+    const list = window.__MOCK_ANGGOTA__ || [];
+    const found = list.find(m => m.nim === nim && m.tgl === tgl && m.bln === bln);
+
+    if (found) {
+      const totalPoin = (typeof found.totalPoin === 'number')
+        ? found.totalPoin
+        : (found.poin || []).reduce((acc, cur) => acc + (cur.poin || 0), 0);
+
+      populateResult({
+        ...found,
+        totalPoin
+      });
+    } else {
+      showError("Data tidak ditemukan atau kombinasi NIM dan Tanggal Lahir tidak cocok.");
+    }
+  }
+
+  if (btnRetry) {
+    btnRetry.addEventListener('click', () => {
+      showState('form');
+      if (nimInput) nimInput.focus();
+    });
+  }
+
+  if (btnCheckAnother) {
+    btnCheckAnother.addEventListener('click', () => {
+      showState('form');
+      if (nimInput) {
+        nimInput.value = "";
+        nimInput.focus();
+      }
+      if (tglSelect) tglSelect.value = "";
+      if (blnSelect) blnSelect.value = "";
+    });
+  }
+</script>

@@ -1,0 +1,327 @@
+---
+import Checkerboard from './decorations/Checkerboard.astro';
+---
+
+<header class="navbar-sticky" id="navbar">
+  <div class="container navbar-container">
+    <!-- Brand / Logo -->
+    <a href="#hero" class="brand" aria-label="Beranda Inspektorat Jenderal BEM PKN STAN">
+      <img
+        src="/logo-itjen.png"
+        alt="Logo Inspektorat Jenderal BEM PKN STAN"
+        class="brand-logo"
+        width="48"
+        height="48"
+      />
+      <div class="brand-text">
+        <span class="brand-title">ITJEN</span>
+        <span class="brand-subtitle">BEM PKN STAN</span>
+      </div>
+    </a>
+
+    <!-- Desktop Navigation Links -->
+    <nav class="nav-desktop" aria-label="Navigasi Utama">
+      <ul class="nav-links">
+        <li><a href="#hero" class="nav-link">Beranda</a></li>
+        <li><a href="#jdih" class="nav-link">JDIH Peraturan</a></li>
+        <li><a href="#poin" class="nav-link">Cek Poin</a></li>
+        <li><a href="#kontak" class="nav-link">Kontak PIC</a></li>
+      </ul>
+    </nav>
+
+    <!-- Desktop Action & Mobile Toggle -->
+    <div class="nav-actions">
+      <!-- Tombol WBS Navbar (Menonjol) -->
+      <button
+        type="button"
+        class="btn-retro btn-retro-sm btn-wbs-nav open-wbs-trigger"
+        aria-haspopup="dialog"
+        aria-controls="modal-wbs"
+      >
+        <span>Lapor WBS</span>
+      </button>
+
+      <!-- Mobile Hamburger Button -->
+      <button
+        type="button"
+        class="btn-hamburger"
+        id="btn-hamburger"
+        aria-expanded="false"
+        aria-controls="mobile-menu"
+        aria-label="Buka Menu Navigasi"
+      >
+        <span class="bar"></span>
+        <span class="bar"></span>
+        <span class="bar"></span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Mobile Drawer Menu -->
+  <div class="mobile-menu" id="mobile-menu" aria-hidden="true">
+    <div class="container mobile-menu-content">
+      <ul class="mobile-nav-links">
+        <li><a href="#hero" class="mobile-nav-link">Beranda</a></li>
+        <li><a href="#jdih" class="mobile-nav-link">JDIH Peraturan</a></li>
+        <li><a href="#poin" class="mobile-nav-link">Cek Poin Anggota</a></li>
+        <li><a href="#kontak" class="mobile-nav-link">Kontak & PIC Bidang</a></li>
+      </ul>
+      <div class="mobile-cta-wrapper">
+        <button
+          type="button"
+          class="btn-retro btn-wbs-mobile open-wbs-trigger"
+          aria-haspopup="dialog"
+        >
+          <span>Lapor Pengaduan WBS</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Aksen pita catur tipis di bawah navbar -->
+  <Checkerboard height="6px" variant="navylime" />
+</header>
+
+<style>
+  .navbar-sticky {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background-color: var(--cream-pure);
+    border-bottom: var(--border-thick);
+    transition: background-color var(--transition-fast), box-shadow var(--transition-fast);
+  }
+
+  .navbar-container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: var(--nav-height);
+    gap: 16px;
+  }
+
+  /* Brand */
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none;
+    user-select: none;
+  }
+
+  .brand-logo {
+    width: 48px;
+    height: 48px;
+    aspect-ratio: 1 / 1;
+    object-fit: contain;
+    flex-shrink: 0;
+    transition: transform var(--transition-fast);
+  }
+
+  .brand:hover .brand-logo {
+    transform: scale(1.05) rotate(-3deg);
+  }
+
+  .brand-text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.1;
+  }
+
+  .brand-title {
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    font-weight: 900;
+    letter-spacing: -0.02em;
+    color: var(--navy);
+  }
+
+  .brand-subtitle {
+    font-family: var(--font-body);
+    font-size: 0.725rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    color: var(--sky-dark);
+    text-transform: uppercase;
+  }
+
+  /* Nav Desktop */
+  .nav-desktop {
+    display: none;
+  }
+
+  @media (min-width: 860px) {
+    .nav-desktop {
+      display: block;
+    }
+  }
+
+  .nav-links {
+    display: flex;
+    align-items: center;
+    list-style: none;
+    gap: 8px;
+  }
+
+  .nav-link {
+    display: inline-block;
+    padding: 8px 14px;
+    font-family: var(--font-display);
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: var(--navy);
+    border-radius: var(--radius-sm);
+    transition: background-color var(--transition-fast), color var(--transition-fast);
+  }
+
+  .nav-link:hover {
+    background-color: var(--lime);
+    color: var(--navy);
+  }
+
+  /* Actions */
+  .nav-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .btn-wbs-nav {
+    background-color: var(--navy);
+    color: var(--lime);
+    border-color: var(--navy);
+    box-shadow: var(--shadow-retro-sm);
+  }
+
+  .btn-wbs-nav:hover {
+    background-color: var(--lime);
+    color: var(--navy);
+    box-shadow: var(--shadow-retro);
+  }
+
+  /* Hamburger Menu */
+  .btn-hamburger {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 5px;
+    width: 42px;
+    height: 42px;
+    background-color: var(--cream);
+    border: var(--border-thick);
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-retro-xs);
+    cursor: pointer;
+    padding: 8px;
+    transition: transform var(--transition-fast), background-color var(--transition-fast);
+  }
+
+  .btn-hamburger:hover {
+    background-color: var(--lime);
+  }
+
+  .btn-hamburger .bar {
+    width: 20px;
+    height: 2.5px;
+    background-color: var(--navy);
+    border-radius: 2px;
+    transition: transform 0.25s ease, opacity 0.25s ease;
+  }
+
+  .btn-hamburger[aria-expanded="true"] .bar:nth-child(1) {
+    transform: translateY(7.5px) rotate(45deg);
+  }
+
+  .btn-hamburger[aria-expanded="true"] .bar:nth-child(2) {
+    opacity: 0;
+  }
+
+  .btn-hamburger[aria-expanded="true"] .bar:nth-child(3) {
+    transform: translateY(-7.5px) rotate(-45deg);
+  }
+
+  @media (min-width: 860px) {
+    .btn-hamburger {
+      display: none;
+    }
+  }
+
+  /* Mobile Drawer */
+  .mobile-menu {
+    display: none;
+    background-color: var(--cream);
+    border-top: var(--border-thin);
+    padding-block: 20px 24px;
+    box-shadow: 0 10px 20px rgba(25, 72, 95, 0.15);
+  }
+
+  .mobile-menu.is-active {
+    display: block;
+  }
+
+  .mobile-nav-links {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+
+  .mobile-nav-link {
+    display: block;
+    padding: 12px 16px;
+    background-color: var(--cream-pure);
+    border: var(--border-thick);
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-retro-xs);
+    font-family: var(--font-display);
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--navy);
+  }
+
+  .mobile-nav-link:hover, .mobile-nav-link:active {
+    background-color: var(--lime);
+  }
+
+  .mobile-cta-wrapper {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .btn-wbs-mobile {
+    width: 100%;
+    background-color: var(--navy);
+    color: var(--lime);
+    padding: 14px;
+    font-size: 0.9rem;
+  }
+</style>
+
+<script>
+  // Mobile Hamburger Toggle
+  const hamburgerBtn = document.getElementById('btn-hamburger');
+  const mobileMenu = document.getElementById('mobile-menu');
+
+  if (hamburgerBtn && mobileMenu) {
+    hamburgerBtn.addEventListener('click', () => {
+      const isExpanded = hamburgerBtn.getAttribute('aria-expanded') === 'true';
+      hamburgerBtn.setAttribute('aria-expanded', String(!isExpanded));
+      mobileMenu.setAttribute('aria-hidden', String(isExpanded));
+      mobileMenu.classList.toggle('is-active', !isExpanded);
+    });
+
+    // Tutup saat link di klik
+    const mobileLinks = mobileMenu.querySelectorAll('.mobile-nav-link, .open-wbs-trigger');
+    mobileLinks.forEach(link => {
+      link.addEventListener('click', () => {
+        hamburgerBtn.setAttribute('aria-expanded', 'false');
+        mobileMenu.setAttribute('aria-hidden', 'true');
+        mobileMenu.classList.remove('is-active');
+      });
+    });
+  }
+</script>

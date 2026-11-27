@@ -1,0 +1,445 @@
+---
+import RetroStars from './decorations/RetroStars.astro';
+import Checkerboard from './decorations/Checkerboard.astro';
+---
+
+<section class="hero-section" id="hero">
+  <!-- Halftone texture overlay -->
+  <div class="pattern-halftone-dots-lime hero-pattern-overlay" aria-hidden="true"></div>
+
+  <!-- Decorative contour stars in background -->
+  <div class="hero-star-decor star-top-right" aria-hidden="true">
+    <RetroStars size={56} color="var(--lime)" />
+  </div>
+  <div class="hero-star-decor star-bottom-left" aria-hidden="true">
+    <RetroStars size={40} color="var(--sky-light)" />
+  </div>
+
+  <div class="hero-container">
+    <div class="hero-content">
+      <!-- Tag Pill / Sticker -->
+      <div class="hero-badge-wrapper">
+        <span class="badge-retro hero-badge">
+          <RetroStars size={12} color="var(--navy)" />
+          <span>LEMBAGA PENGAWAS INTERNAL BEM PKN STAN</span>
+          <RetroStars size={12} color="var(--navy)" />
+        </span>
+      </div>
+
+      <!-- Main Headline: tepat 3 baris ("INSPEKTORAT" / "JENDERAL" / "BEM PKN STAN") -->
+      <h1 class="hero-title">
+        <span class="title-line">INSPEKTORAT</span>
+        <span class="title-line">JENDERAL</span>
+        <span class="title-line title-line-accent">BEM PKN STAN</span>
+      </h1>
+
+      <!-- Call to Action Buttons (tinggi ±46–50px, font ±0.9rem, jarak ±1.5rem dari judul) -->
+      <div class="hero-actions">
+        <a href="#jdih" class="btn-retro hero-btn-primary">
+          <span>Lihat Peraturan</span>
+          <span class="btn-arrow" aria-hidden="true">↓</span>
+        </a>
+        <button
+          type="button"
+          class="btn-retro hero-btn-wbs open-wbs-trigger"
+          aria-haspopup="dialog"
+          aria-controls="modal-wbs"
+        >
+          <span>Lapor via WBS</span>
+        </button>
+      </div>
+
+      <!-- Retro chevron accent (ukuran kecil seperti di foto, jarak ±1.25rem di bawah tombol) -->
+      <div class="hero-chevron" aria-hidden="true">
+        &gt;&gt;&gt;&gt;&gt;&gt;&gt;&gt;&gt;&gt;&gt;&gt;&gt;&gt;&gt;&gt;
+      </div>
+    </div>
+
+    <!-- Hero Visual / Emblem Bulat Bersih & Elegan -->
+    <div class="hero-visual">
+      <div class="hero-emblem-card" aria-label="Emblem Inspektorat Jenderal BEM PKN STAN">
+        <!-- SVG Dekoratif Halus: Cincin Konsentris Luar dan 4 Bintang Kardinal -->
+        <svg class="emblem-decor-svg" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <!-- Cincin tipis konsentris luar (inset ±8px) -->
+          <circle cx="100" cy="100" r="92" stroke="var(--navy)" stroke-width="1" opacity="0.22" />
+          
+          <!-- 4 Bintang / Titik Kardinal di posisi 12, 3, 6, 9 jam -->
+          <!-- 12 jam -->
+          <path d="M 100 5.2 Q 100 8 102.8 8 Q 100 8 100 10.8 Q 100 8 97.2 8 Q 100 8 100 5.2 Z" fill="var(--navy)" opacity="0.4" />
+          <!-- 6 jam -->
+          <path d="M 100 189.2 Q 100 192 102.8 192 Q 100 192 100 194.8 Q 100 192 97.2 192 Q 100 192 100 189.2 Z" fill="var(--navy)" opacity="0.4" />
+          <!-- 3 jam -->
+          <path d="M 192 97.2 Q 192 100 194.8 100 Q 192 100 192 102.8 Q 192 100 189.2 100 Q 192 100 192 97.2 Z" fill="var(--navy)" opacity="0.4" />
+          <!-- 9 jam -->
+          <path d="M 8 97.2 Q 8 100 10.8 100 Q 8 100 8 102.8 Q 8 100 5.2 100 Q 8 100 8 97.2 Z" fill="var(--navy)" opacity="0.4" />
+        </svg>
+
+        <!-- Logo Resmi di Tengah -->
+        <img
+          src="/logo-itjen.png"
+          alt="Logo Inspektorat Jenderal BEM PKN STAN"
+          class="hero-logo-img"
+          width="280"
+          height="280"
+          loading="eager"
+        />
+      </div>
+    </div>
+  </div>
+
+  <!-- Pembatas pita catur di bawah Hero -->
+  <Checkerboard height="12px" variant="navylime" />
+</section>
+
+<style>
+  .hero-section {
+    position: relative;
+    background-color: var(--navy);
+    color: var(--cream);
+    min-height: calc(100vh - var(--navbar-total-height, 80px));
+    min-height: calc(100svh - var(--navbar-total-height, 80px));
+    min-height: calc(100dvh - var(--navbar-total-height, 80px));
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    box-sizing: border-box;
+    overflow: hidden;
+    border-bottom: var(--border-thick);
+  }
+
+  .hero-pattern-overlay {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  /* Decorative subtle stars in empty corners */
+  .hero-star-decor {
+    position: absolute;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .star-top-right {
+    top: 6%;
+    right: 3%;
+    opacity: 0.25;
+  }
+
+  .star-bottom-left {
+    bottom: 10%;
+    left: 2.5%;
+    opacity: 0.2;
+  }
+
+  /* Kontainer hero di tengah: width: min(74vw, 1400px), 2 kolom (1fr auto), gap clamp(2rem, 6vw, 6rem) */
+  .hero-container {
+    position: relative;
+    z-index: 2;
+    width: min(74vw, 1400px);
+    max-width: 100%;
+    margin-inline: auto;
+    padding-inline: clamp(16px, 2.5vw, 24px);
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: clamp(2rem, 6vw, 6rem);
+    align-items: center;
+    flex-grow: 1;
+    margin-block: auto;
+    padding-top: clamp(20px, 3svh, 40px);
+    padding-bottom: clamp(40px, 5svh, 56px);
+    box-sizing: border-box;
+  }
+
+  /* Tablet layout (768px - 1023px): judul clamp 2.25–2.75rem, kartu di bawah teks max 340px */
+  @media (min-width: 768px) and (max-width: 1023px) {
+    .hero-container {
+      width: min(88vw, 760px);
+      grid-template-columns: 1fr;
+      gap: 28px;
+      text-align: center;
+    }
+  }
+
+  /* Content */
+  .hero-content {
+    display: flex;
+    flex-direction: column;
+    max-width: 100%;
+    overflow: hidden;
+  }
+
+  @media (min-width: 768px) and (max-width: 1023px) {
+    .hero-content {
+      align-items: center;
+      text-align: center;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .hero-content {
+      align-items: center;
+      text-align: center;
+    }
+  }
+
+  .hero-badge-wrapper {
+    margin-bottom: clamp(10px, 1.4svh, 14px);
+  }
+
+  /* Badge perkecil: font ±0.75–0.85rem, padding tipis, lebar ±30–32% layar */
+  .hero-badge {
+    background-color: var(--lime);
+    color: var(--navy);
+    font-size: clamp(0.72rem, 0.85vw, 0.82rem);
+    padding: 4px 12px;
+    gap: 6px;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+    box-shadow: 2px 2px 0px var(--lime-dark);
+    max-width: fit-content;
+  }
+
+  /* Judul: clamp(2rem, 3.7vw, 4.5rem), line-height 1.05. Target lebar INSPEKTORAT ±36–38% layar */
+  .hero-title {
+    font-size: clamp(2rem, 3.7vw, 4.5rem);
+    font-weight: 900;
+    line-height: 1.05;
+    color: var(--cream-pure);
+    text-shadow: 2px 2px 0px var(--navy-deep);
+    letter-spacing: -0.02em;
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+  }
+
+  @media (min-width: 768px) and (max-width: 1023px) {
+    .hero-title {
+      font-size: clamp(2.25rem, 4.5vw, 2.75rem);
+      align-items: center;
+    }
+  }
+
+  .title-line {
+    display: block;
+    white-space: nowrap;
+    color: var(--cream-pure);
+  }
+
+  /* Warna BEM PKN STAN harus lime (#D9E0A4) */
+  .title-line-accent {
+    color: var(--lime) !important;
+    white-space: nowrap;
+  }
+
+  /* Actions: tinggi ±46–50px, font ±0.9rem, jarak ±1.5rem dari judul */
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-top: 1.5rem;
+    margin-bottom: 1.25rem;
+  }
+
+  @media (max-width: 1023px) {
+    .hero-actions {
+      justify-content: center;
+    }
+  }
+
+  .hero-btn-primary {
+    background-color: var(--lime);
+    color: var(--navy);
+    font-size: 0.9rem;
+    font-weight: 800;
+    padding: 0 20px;
+    min-height: 46px;
+    height: 48px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 3px 3px 0px var(--lime-dark);
+  }
+
+  .hero-btn-primary:hover {
+    background-color: var(--lime-light);
+    transform: translateY(-2px);
+    box-shadow: 5px 5px 0px var(--lime-dark);
+  }
+
+  /* Tombol WBS Teks Putih & Kontras Tinggi WCAG AA */
+  .hero-btn-wbs {
+    background-color: var(--navy-deep);
+    color: #ffffff !important;
+    border: var(--border-thick);
+    border-color: var(--navy);
+    font-size: 0.9rem;
+    font-weight: 800;
+    padding: 0 20px;
+    min-height: 46px;
+    height: 48px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 3px 3px 0px var(--lime);
+  }
+
+  .hero-btn-wbs:hover {
+    background-color: var(--navy-surface);
+    color: #ffffff !important;
+    transform: translateY(-2px);
+    box-shadow: 5px 5px 0px var(--lime-light);
+  }
+
+  .hero-btn-wbs:focus-visible {
+    outline: 3px solid var(--lime) !important;
+    outline-offset: 3px !important;
+  }
+
+  .btn-arrow {
+    font-size: 1.05rem;
+    line-height: 1;
+    font-weight: 900;
+    margin-left: 4px;
+  }
+
+  /* Chevron ukuran kecil seperti di foto, jarak wajar */
+  .hero-chevron {
+    font-family: var(--font-display);
+    font-size: 0.75rem;
+    color: var(--lime);
+    letter-spacing: 4px;
+    opacity: 0.6;
+    user-select: none;
+    margin-top: 0;
+  }
+
+  /* Visual Frame (Kartu di kanan: width: clamp(300px, 24vw, 460px)) */
+  .hero-visual {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  /* Visual Frame (Kartu Bulat Elegan di Sisi Kanan Hero) */
+  .hero-visual {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .hero-emblem-card {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    aspect-ratio: 1 / 1;
+    width: clamp(300px, 24vw, 460px);
+    max-width: 100%;
+    border-radius: 50%;
+    background: radial-gradient(circle at center, var(--cream-pure) 0%, var(--cream-card) 60%, var(--cream) 100%);
+    border: 2px solid var(--navy);
+    box-shadow: 0 10px 32px rgba(14, 41, 54, 0.28);
+    box-sizing: border-box;
+    overflow: hidden;
+    transition: transform var(--transition-normal), box-shadow var(--transition-normal);
+  }
+
+  @media (min-width: 768px) and (max-width: 1023px) {
+    .hero-emblem-card {
+      width: 100%;
+      max-width: 340px;
+      margin-inline: auto;
+    }
+  }
+
+  .hero-emblem-card:hover {
+    transform: translateY(-4px) scale(1.015);
+    box-shadow: 0 16px 40px rgba(14, 41, 54, 0.35);
+  }
+
+  /* SVG Dekorasi Cincin Luar & Bintang Kardinal */
+  .emblem-decor-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  /* Logo tengah proporsional, tanpa pemotongan */
+  .hero-logo-img {
+    position: relative;
+    z-index: 2;
+    width: auto;
+    height: 62%;
+    max-width: 64%;
+    max-height: 62%;
+    object-fit: contain;
+    display: block;
+    margin: auto;
+    transition: transform var(--transition-normal);
+  }
+
+  .hero-emblem-card:hover .hero-logo-img {
+    transform: scale(1.04);
+  }
+
+  /* Mobile screen styling (<768px): 1 kolom, teks di atas, kartu di bawah max 260px, judul ±1.9–2rem */
+  @media (max-width: 767px) {
+    .hero-container {
+      width: 100%;
+      padding-inline: var(--container-pad);
+      grid-template-columns: 1fr;
+      gap: 20px;
+      padding-top: 16px;
+      padding-bottom: 48px;
+      text-align: center;
+    }
+
+    .hero-badge {
+      font-size: 0.7rem;
+      padding: 4px 10px;
+    }
+
+    .hero-title {
+      font-size: clamp(1.85rem, 7.5vw, 2.05rem);
+      align-items: center;
+    }
+
+    .title-line-accent {
+      font-size: clamp(1.5rem, 6.5vw, 1.85rem);
+    }
+
+    .hero-actions {
+      justify-content: center;
+      gap: 10px;
+      margin-top: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .hero-btn-primary, .hero-btn-wbs {
+      min-height: 44px;
+      height: 46px;
+      padding: 0 16px;
+      font-size: 0.85rem;
+    }
+
+    .hero-emblem-card {
+      width: 100%;
+      max-width: 260px;
+      aspect-ratio: 1 / 1;
+      border-radius: 50%;
+      margin-inline: auto;
+    }
+
+    .hero-logo-img {
+      height: 62%;
+      max-width: 64%;
+      max-height: 62%;
+    }
+  }
+</style>

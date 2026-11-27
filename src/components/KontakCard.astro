@@ -1,0 +1,389 @@
+---
+import kontakList from '../data/kontak.json';
+import RetroStars from './decorations/RetroStars.astro';
+---
+
+<section class="section-wrapper kontak-section" id="kontak">
+  <!-- Halftone pattern -->
+  <div class="pattern-halftone-dots-lime kontak-bg-pattern" aria-hidden="true"></div>
+
+  <div class="container kontak-container">
+    <!-- Header Section -->
+    <div class="section-header">
+      <div class="header-badge">
+        <span class="badge-retro badge-kontak-tag">
+          <RetroStars size={12} color="var(--navy)" />
+          <span>DIREKTORI NARAHUBUNG PIC</span>
+        </span>
+      </div>
+      <h2 class="section-title">
+        HUBUNGI <span class="text-lime-box">ITJEN</span>
+      </h2>
+      <p class="section-subtitle">
+        Konsultasikan koordinasi kelembagaan, regulasi kemahasiswaan, dan konfirmasi administratif melalui narahubung PIC resmi kami.
+      </p>
+
+      <!-- Note tentang WBS untuk laporan sensitif -->
+      <div class="kontak-wbs-reminder" role="note">
+        <span class="reminder-icon" aria-hidden="true">💡</span>
+        <div class="reminder-text">
+          <strong>Perhatian:</strong> Kontak WhatsApp di bawah diperuntukkan bagi koordinasi umum dan konsultasi administratif. Untuk pengaduan dugaan kecurangan atau laporan sensitif, harap gunakan 
+          <button type="button" class="btn-text-wbs open-wbs-trigger">
+            Kanal Resmi WBS (Whistleblowing System)
+          </button> 
+          agar kerahasiaan identitas Anda terlindungi 100%.
+        </div>
+      </div>
+    </div>
+
+    <!-- Grid Kartu Gawai Retro (Pocket Device ala Slide 9) -->
+    <div class="kontak-grid">
+      {kontakList.map((item) => {
+        const waLink = `https://wa.me/${item.nomor}?text=${encodeURIComponent(item.pesanDefault)}`;
+
+        return (
+          <div class="retro-pocket-device card-retro">
+            <!-- Antenna & Device Top Bar -->
+            <div class="device-top-trim">
+              <span class="device-antenna" aria-hidden="true"></span>
+              <span class="device-model-no">{item.id.toUpperCase()}</span>
+            </div>
+
+            <!-- Device Display Screen -->
+            <div class="pocket-screen">
+              <!-- Avatar Box & PIC Tag -->
+              <div class="screen-header">
+                <div class="pocket-avatar">
+                  <span class="avatar-text">{item.avatar}</span>
+                </div>
+                <div class="screen-meta">
+                  <span class="badge-retro badge-pic-tag">{item.pic}</span>
+                  <h3 class="pocket-name">{item.nama}</h3>
+                </div>
+              </div>
+
+              <!-- Role / Jabatan -->
+              <div class="pocket-role-box">
+                <div class="role-label">JABATAN RESMI:</div>
+                <div class="role-text">{item.jabatan}</div>
+              </div>
+            </div>
+
+            <!-- Pocket Device Keypad / Action Button -->
+            <div class="pocket-keypad-panel">
+              <a
+                href={waLink}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn-retro btn-retro-navy btn-whatsapp-action"
+                aria-label={`Chat WhatsApp dengan ${item.nama}`}
+              >
+                <span>Chat WhatsApp</span>
+                <span class="wa-arrow" aria-hidden="true">↗</span>
+              </a>
+            </div>
+
+            <!-- Device Bottom Speaker Grille Motif -->
+            <div class="device-speaker-grille" aria-hidden="true">
+              <span class="grille-line"></span>
+              <span class="grille-line"></span>
+              <span class="grille-line"></span>
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  </div>
+</section>
+
+<style>
+  .kontak-section {
+    background-color: var(--navy);
+    color: var(--cream);
+    position: relative;
+    border-bottom: var(--border-thick);
+  }
+
+  .kontak-bg-pattern {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .kontak-container {
+    position: relative;
+    z-index: 2;
+  }
+
+  /* Header */
+  .section-header {
+    text-align: center;
+    max-width: 820px;
+    margin-inline: auto;
+    margin-bottom: 48px;
+  }
+
+  .header-badge {
+    margin-bottom: 12px;
+  }
+
+  .badge-kontak-tag {
+    background-color: var(--lime);
+    color: var(--navy);
+  }
+
+  .section-title {
+    font-size: clamp(2rem, 4vw, 3rem);
+    font-weight: 900;
+    color: var(--cream-pure);
+    margin-bottom: 16px;
+  }
+
+  .text-lime-box {
+    background-color: var(--lime);
+    color: var(--navy);
+    padding: 0 8px;
+    border: var(--border-thick);
+    box-shadow: 3px 3px 0px var(--lime-dark);
+    display: inline-block;
+  }
+
+  .section-subtitle {
+    font-size: 1.05rem;
+    color: var(--cream);
+    opacity: 0.9;
+    line-height: 1.6;
+    margin-bottom: 24px;
+  }
+
+  /* Reminder */
+  .kontak-wbs-reminder {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    background-color: rgba(237, 232, 224, 0.1);
+    border: 1.5px dashed var(--lime);
+    padding: 14px 18px;
+    border-radius: var(--radius-sm);
+    text-align: left;
+    max-width: 720px;
+    margin-inline: auto;
+  }
+
+  .reminder-icon {
+    font-size: 1.3rem;
+    flex-shrink: 0;
+  }
+
+  .reminder-text {
+    font-size: 0.85rem;
+    color: var(--cream);
+    line-height: 1.5;
+  }
+
+  .btn-text-wbs {
+    background: none;
+    border: none;
+    padding: 0;
+    color: var(--lime);
+    text-decoration: underline;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: inherit;
+  }
+
+  .btn-text-wbs:hover {
+    color: var(--cream-pure);
+  }
+
+  /* Grid Devices */
+  .kontak-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  @media (min-width: 640px) {
+    .kontak-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .kontak-grid {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+
+  /* Retro Pocket Device Card (Slide 9 Inspired) */
+  .retro-pocket-device {
+    background-color: var(--cream);
+    border: 3px solid var(--navy-deep);
+    border-radius: var(--radius-md);
+    box-shadow: 6px 6px 0px var(--lime);
+    display: flex;
+    flex-direction: column;
+    padding: 16px;
+    transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+  }
+
+  .retro-pocket-device:hover {
+    transform: translateY(-4px);
+    box-shadow: 8px 8px 0px var(--lime-light);
+  }
+
+  /* Top Trim */
+  .device-top-trim {
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 10px;
+    border-bottom: 2px dashed var(--navy);
+    margin-bottom: 12px;
+  }
+
+  .device-antenna {
+    position: absolute;
+    top: -24px;
+    left: 10px;
+    width: 6px;
+    height: 14px;
+    background-color: var(--navy-deep);
+    border-radius: 3px 3px 0 0;
+  }
+
+
+  .device-model-no {
+    font-family: var(--font-display);
+    font-size: 0.6rem;
+    font-weight: 800;
+    color: var(--sky-dark);
+  }
+
+  /* Screen */
+  .pocket-screen {
+    background-color: var(--cream-pure);
+    border: var(--border-thick);
+    border-radius: var(--radius-sm);
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 14px;
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.05);
+  }
+
+  .screen-header {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .pocket-avatar {
+    width: 44px;
+    height: 44px;
+    border-radius: var(--radius-sm);
+    background-color: var(--navy);
+    border: var(--border-thin);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-shadow: 2px 2px 0px var(--lime);
+  }
+
+  .avatar-text {
+    font-family: var(--font-display);
+    font-size: 1rem;
+    font-weight: 900;
+    color: var(--lime);
+  }
+
+  .screen-meta {
+    overflow: hidden;
+  }
+
+  .badge-pic-tag {
+    font-size: 0.625rem;
+    padding: 2px 6px;
+    background-color: var(--lime);
+    color: var(--navy);
+    margin-bottom: 4px;
+    display: inline-block;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    max-width: 100%;
+    overflow: hidden;
+  }
+
+  .pocket-name {
+    font-size: 1.05rem;
+    color: var(--navy);
+    line-height: 1.2;
+    margin: 0;
+  }
+
+  .pocket-role-box {
+    border-top: 1px dashed var(--cream-border);
+    padding-top: 8px;
+  }
+
+  .role-label {
+    font-family: var(--font-display);
+    font-size: 0.6rem;
+    font-weight: 800;
+    color: var(--sky-dark);
+    letter-spacing: 0.05em;
+    margin-bottom: 2px;
+  }
+
+  .role-text {
+    font-size: 0.8rem;
+    color: var(--navy);
+    line-height: 1.4;
+    font-weight: 600;
+  }
+
+  /* Keypad / Action Button */
+  .pocket-keypad-panel {
+    margin-bottom: 12px;
+  }
+
+  .btn-whatsapp-action {
+    width: 100%;
+    background-color: var(--navy);
+    color: var(--lime);
+    border-color: var(--navy-deep);
+    font-size: 0.8rem;
+    padding: 10px 14px;
+    box-shadow: 3px 3px 0px var(--navy-deep);
+  }
+
+  .btn-whatsapp-action:hover {
+    background-color: var(--lime);
+    color: var(--navy);
+  }
+
+  .wa-arrow {
+    font-size: 0.9rem;
+    font-weight: 900;
+  }
+
+  /* Speaker Grille */
+  .device-speaker-grille {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    padding-top: 4px;
+  }
+
+  .grille-line {
+    width: 24px;
+    height: 3px;
+    background-color: var(--navy-muted);
+    border-radius: 2px;
+  }
+</style>
