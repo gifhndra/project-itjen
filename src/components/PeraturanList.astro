@@ -5,7 +5,6 @@ import PeraturanDetail from './PeraturanDetail.astro';
 
 // Daftar kategori terstandarisasi (6 Kategori Utama)
 const categories = [
-  "Semua Kategori",
   "Perdir PKN STAN",
   "AD/ART Ormawa PKN STAN",
   "AD/ART BEM PKN STAN",
@@ -13,6 +12,9 @@ const categories = [
   "Kepresma BEM PKN STAN",
   "Surat Edaran Presiden Mahasiswa BEM PKN STAN"
 ];
+
+const defaultCategory = categories[0];
+const initialPeraturanCount = peraturanData.filter(item => item.kategori === defaultCategory).length;
 ---
 
 <section class="section-wrapper jdih-section" id="jdih">
@@ -59,7 +61,7 @@ const categories = [
       <!-- Stats Bar -->
       <div class="jdih-stats-bar">
         <span id="jdih-count-info" class="count-info">
-          Menampilkan <strong>{peraturanData.length}</strong> peraturan
+          Menampilkan <strong>{initialPeraturanCount}</strong> peraturan
         </span>
       </div>
     </div>
@@ -75,6 +77,7 @@ const categories = [
           data-nomor={item.nomor}
           data-judul={item.judul.toLowerCase()}
           data-ringkasan={item.ringkasan.toLowerCase()}
+          style={item.kategori === defaultCategory ? "" : "display: none;"}
         >
           <!-- Card Top Bar -->
           <div class="card-top-bar">
@@ -127,7 +130,7 @@ const categories = [
         Tidak ada peraturan yang sesuai dengan kategori yang dipilih.
       </p>
       <button type="button" class="btn-retro btn-retro-sm" id="btn-reset-filter">
-        Tampilkan Semua Kategori
+        Pilih Kategori Pertama
       </button>
     </div>
   </div>
@@ -420,14 +423,14 @@ const categories = [
   const emptyState = document.getElementById('jdih-empty-state');
   const resetBtn = document.getElementById('btn-reset-filter');
 
-  let activeCategory = "Semua Kategori";
+  let activeCategory = chipButtons[0]?.getAttribute('data-category') || "Perdir PKN STAN";
 
   function applyFilters() {
     let visibleCount = 0;
 
     cards.forEach(card => {
       const cardKat = card.getAttribute('data-kategori') || "";
-      const matchesCat = activeCategory === "Semua Kategori" || cardKat === activeCategory;
+      const matchesCat = cardKat === activeCategory;
 
       if (matchesCat) {
         card.style.display = "flex";
@@ -454,14 +457,14 @@ const categories = [
       });
       btn.classList.add('is-active');
       btn.setAttribute('aria-selected', 'true');
-      activeCategory = btn.getAttribute('data-category') || "Semua Kategori";
+      activeCategory = btn.getAttribute('data-category') || "Perdir PKN STAN";
       applyFilters();
     });
   });
 
   if (resetBtn) {
     resetBtn.addEventListener('click', () => {
-      activeCategory = "Semua Kategori";
+      activeCategory = chipButtons[0]?.getAttribute('data-category') || "Perdir PKN STAN";
       chipButtons.forEach((b, idx) => {
         if (idx === 0) {
           b.classList.add('is-active');
