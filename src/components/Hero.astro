@@ -388,16 +388,26 @@ import Checkerboard from './decorations/Checkerboard.astro';
     transform: scale(1.04);
   }
 
-  /* Mobile screen styling (<768px): 1 kolom, teks di atas, kartu di bawah max 260px, judul ±1.9–2rem */
+  /* Mobile screen styling (<768px): logo di tengah, tombol aksi di bawah logo */
   @media (max-width: 767px) {
     .hero-container {
       width: 100%;
       padding-inline: var(--container-pad);
-      grid-template-columns: 1fr;
-      gap: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
       padding-top: 16px;
       padding-bottom: 48px;
       text-align: center;
+    }
+
+    .hero-content {
+      display: contents;
+    }
+
+    .hero-badge-wrapper {
+      order: 1;
     }
 
     .hero-badge {
@@ -406,31 +416,27 @@ import Checkerboard from './decorations/Checkerboard.astro';
     }
 
     .hero-title {
+      order: 2;
       font-size: clamp(1.85rem, 7.5vw, 2.05rem);
       align-items: center;
+      margin-bottom: 8px;
     }
 
     .title-line-accent {
       font-size: clamp(1.5rem, 6.5vw, 1.85rem);
     }
 
-    .hero-actions {
+    .hero-visual {
+      order: 3;
+      width: 100%;
+      display: flex;
       justify-content: center;
-      gap: 10px;
-      margin-top: 1rem;
-      margin-bottom: 1rem;
-    }
-
-    .hero-btn-primary, .hero-btn-wbs {
-      min-height: 44px;
-      height: 46px;
-      padding: 0 16px;
-      font-size: 0.85rem;
+      margin-block: 6px;
     }
 
     .hero-emblem-card {
       width: 100%;
-      max-width: 260px;
+      max-width: 250px;
       aspect-ratio: 1 / 1;
       border-radius: 50%;
       margin-inline: auto;
@@ -440,6 +446,27 @@ import Checkerboard from './decorations/Checkerboard.astro';
       height: 62%;
       max-width: 64%;
       max-height: 62%;
+    }
+
+    .hero-actions {
+      order: 4;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 0.75rem;
+      margin-bottom: 0.5rem;
+      width: 100%;
+    }
+
+    .hero-btn-primary, .hero-btn-wbs {
+      min-height: 44px;
+      height: 46px;
+      padding: 0 16px;
+      font-size: 0.85rem;
+    }
+
+    .hero-chevron {
+      order: 5;
+      margin-top: 0.5rem;
     }
   }
 </style>

@@ -89,30 +89,7 @@ const { peraturanList } = Astro.props;
 
       <!-- PDF Section (untuk dokumen yang memiliki file PDF asli) -->
       <div class="detail-pdf-section" id="detail-pdf-section" style="display: none;">
-        <!-- Mobile (<768px): Tombol Buka & Unduh PDF (tanpa embed) -->
-        <div class="pdf-mobile-actions">
-          <a
-            href="#"
-            class="btn-retro btn-mobile-pdf btn-open-pdf"
-            id="btn-open-pdf-mobile"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <span aria-hidden="true">📖</span>
-            <span>Buka PDF di Tab Baru</span>
-          </a>
-          <a
-            href="#"
-            class="btn-retro btn-mobile-pdf btn-download-pdf-alt"
-            id="btn-download-pdf-mobile"
-            download
-          >
-            <span aria-hidden="true">⬇️</span>
-            <span>Unduh Dokumen PDF</span>
-          </a>
-        </div>
-
-        <!-- Desktop & Tablet (>=768px): Penampil PDF.js Canvas Langsung -->
+        <!-- Penampil PDF.js Canvas Langsung (Aktif di Semua Layar) -->
         <div class="pdf-embed-wrapper" id="pdf-embed-wrapper">
           <div class="pdf-embed-header">
             <div class="pdf-embed-title">
@@ -379,18 +356,9 @@ const { peraturanList } = Astro.props;
     background-color: var(--lime-light);
   }
 
-  .btn-download-pdf-alt {
-    background-color: var(--cream-pure);
-    color: var(--navy);
-  }
-
-  .btn-download-pdf-alt:hover {
-    background-color: var(--sky);
-  }
-
-  /* Desktop & Tablet PDF Embed (>= 768px) */
+  /* PDF Embed Wrapper (Aktif di Semua Layar) */
   .pdf-embed-wrapper {
-    display: none;
+    display: flex;
     flex-direction: column;
     background-color: var(--cream-pure);
     border: var(--border-thick);
@@ -568,21 +536,14 @@ const { peraturanList } = Astro.props;
     height: auto;
   }
 
-  @media (min-width: 768px) {
-    .pdf-mobile-actions {
-      display: none;
-    }
-    .pdf-embed-wrapper {
-      display: flex;
-    }
-  }
-
   @media (max-width: 767px) {
-    .pdf-embed-wrapper {
-      display: none !important;
+    .pdf-embed-header {
+      padding: 10px 12px;
+      gap: 8px;
     }
-    .pdf-mobile-actions {
-      display: flex;
+    .pdf-open-tab-link {
+      font-size: 0.72rem;
+      padding: 4px 8px;
     }
   }
 
@@ -850,11 +811,6 @@ const { peraturanList } = Astro.props;
 
   async function loadAndRenderPdf(fullPdfUrl: string, fileName: string, sessionId: number, itemId?: string) {
     console.log('[JDIH PDF] Memulai pemuatan dokumen via PDF.js:', fullPdfUrl);
-
-    if (window.innerWidth < 768) {
-      console.log('[JDIH PDF] Mode mobile (<768px): tombol unduh & buka aktif.');
-      return;
-    }
 
     if (pdfLoadingState) pdfLoadingState.style.display = 'flex';
     if (pdfLoadingText) pdfLoadingText.textContent = 'Memuat dokumen PDF...';

@@ -261,14 +261,31 @@ import peraturanList from '../../data/peraturan.json';
 
       /* Responsive */
       @media (max-width: 768px) {
-        .doc-title {
-          display: none;
+        .doc-title,
+        .doc-info {
+          display: none !important;
         }
         .zoom-controls {
           display: none;
         }
         .viewer-toolbar {
-          padding: 8px 12px;
+          padding: 8px 10px;
+          gap: 6px;
+        }
+        .btn-back-home {
+          padding: 6px 10px;
+          font-size: 0.72rem;
+          flex-shrink: 0;
+        }
+        .page-counter-badge {
+          padding: 4px 8px;
+          font-size: 0.7rem;
+          flex-shrink: 0;
+        }
+        .btn-download-action {
+          padding: 6px 10px;
+          font-size: 0.72rem;
+          flex-shrink: 0;
         }
       }
     </style>

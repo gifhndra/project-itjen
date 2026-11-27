@@ -388,27 +388,15 @@ async function main() {
       }
 
       // Crop potret rasio 3:4, 600x800 px, WebP kualitas 80
-      // Gunakan attention strategy, fallback ke center
-      let pipeline = sharp(file.fullPath).rotate();
-      try {
-        await pipeline
-          .resize(600, 800, {
-            fit: 'cover',
-            position: sharp.strategy.attention
-          })
-          .webp({ quality: 80 })
-          .toFile(outPath);
-      } catch (cropErr) {
-        // Fallback ke posisi tengah jika attention strategy tidak didukung
-        await sharp(file.fullPath)
-          .rotate()
-          .resize(600, 800, {
-            fit: 'cover',
-            position: sharp.position.center
-          })
-          .webp({ quality: 80 })
-          .toFile(outPath);
-      }
+      // Gunakan posisi center agar subjek selalu tepat di tengah-tengah frame
+      await sharp(file.fullPath)
+        .rotate()
+        .resize(600, 800, {
+          fit: 'cover',
+          position: sharp.position.center
+        })
+        .webp({ quality: 80 })
+        .toFile(outPath);
 
       spreadsheetRows.push(`${member.npm},${outFilename}`);
 

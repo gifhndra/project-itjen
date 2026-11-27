@@ -10,7 +10,7 @@ import RetroStars from './decorations/RetroStars.astro';
 <script is:inline>
   (function() {
     try {
-      const stored = sessionStorage.getItem('itjen_user_auth');
+      const stored = localStorage.getItem('itjen_user_auth');
       if (stored) {
         const user = JSON.parse(stored);
         const isDomainValid = user && user.email && (user.email.toLowerCase().endsWith('@pknstan.ac.id') || user.hd === 'pknstan.ac.id');
@@ -342,7 +342,7 @@ import RetroStars from './decorations/RetroStars.astro';
   }
 
   function unlockAccess(user: { email: string; name?: string; picture?: string; hd?: string; id_token?: string; exp?: number }) {
-    sessionStorage.setItem('itjen_user_auth', JSON.stringify(user));
+    localStorage.setItem('itjen_user_auth', JSON.stringify(user));
     document.documentElement.classList.remove('itjen-auth-locked');
     document.documentElement.classList.add('itjen-authenticated');
     if (overlay) {
@@ -457,7 +457,7 @@ import RetroStars from './decorations/RetroStars.astro';
   }
 
   // Cek apakah sudah terautentikasi di sesi saat ini dengan token kriptografis yang valid
-  const cachedAuth = sessionStorage.getItem('itjen_user_auth');
+  const cachedAuth = localStorage.getItem('itjen_user_auth');
   if (cachedAuth) {
     try {
       const user = JSON.parse(cachedAuth);
@@ -468,11 +468,11 @@ import RetroStars from './decorations/RetroStars.astro';
       if (isDomainValid && isNotExpired && hasToken) {
         unlockAccess(user);
       } else {
-        sessionStorage.removeItem('itjen_user_auth');
+        localStorage.removeItem('itjen_user_auth');
         startGoogleAuth();
       }
     } catch (e) {
-      sessionStorage.removeItem('itjen_user_auth');
+      localStorage.removeItem('itjen_user_auth');
       startGoogleAuth();
     }
   } else {
