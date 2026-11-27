@@ -47,11 +47,6 @@ const daftarBulan = [
     <div class="retro-device-shell card-retro">
       <!-- Device Top Trim / Window Bar -->
       <div class="device-bar">
-        <div class="device-controls" aria-hidden="true">
-          <span class="control-dot dot-red"></span>
-          <span class="control-dot dot-yellow"></span>
-          <span class="control-dot dot-green"></span>
-        </div>
         <div class="device-title">PORTAL MONITORING POIN // VER.2.5</div>
         <div class="device-network-badge">
           <span class="status-indicator-live" aria-hidden="true"></span>
@@ -83,7 +78,6 @@ const daftarBulan = [
                   Nomor Induk Mahasiswa (NIM)
                 </label>
                 <div class="input-field-container">
-                  <span class="field-icon" aria-hidden="true">🪪</span>
                   <input
                     type="text"
                     id="poin-nim-input"
@@ -473,16 +467,8 @@ const daftarBulan = [
     align-items: center;
   }
 
-  .field-icon {
-    position: absolute;
-    left: 12px;
-    font-size: 1rem;
-    pointer-events: none;
-    opacity: 0.7;
-  }
-
   .input-field-container .input-retro {
-    padding-left: 38px;
+    padding-inline: 14px;
     padding-block: 10px;
     min-height: 44px;
     font-size: 0.9rem;
