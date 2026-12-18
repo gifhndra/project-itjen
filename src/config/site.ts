@@ -2,11 +2,11 @@
  * Konfigurasi Utama Website Inspektorat Jenderal BEM PKN STAN
  */
 
-// URL Google Form resmi untuk Whistleblowing System (WBS)
-// Diambil dari halaman resmi https://bempknstan.com/wbs/ (parameter ?embedded=true untuk iframe)
-export const WBS_FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLSfZT9k31hv-uo3a1Qe3BbxX488ZCuQjTkCkrX3_v3SawX8BpA/viewform?embedded=true";
+// Endpoint Google Apps Script Web App untuk menerima laporan & lampiran WBS langsung dari pop-up
+export const WBS_API_URL = import.meta.env.PUBLIC_WBS_API_URL || "";
 
-// Tautan langsung formulir eksternal (tanpa mode embedded) untuk opsi buka di tab baru
+// URL Google Form resmi untuk Whistleblowing System (WBS) (referensi eksternal)
+export const WBS_FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLSfZT9k31hv-uo3a1Qe3BbxX488ZCuQjTkCkrX3_v3SawX8BpA/viewform?embedded=true";
 export const WBS_FORM_EXTERNAL_URL = "https://docs.google.com/forms/d/e/1FAIpQLSfZT9k31hv-uo3a1Qe3BbxX488ZCuQjTkCkrX3_v3SawX8BpA/viewform";
 
 // Google OAuth Client ID untuk autentikasi otomatis domain @pknstan.ac.id

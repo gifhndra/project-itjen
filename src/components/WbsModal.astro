@@ -1,10 +1,7 @@
 ---
-import { WBS_FORM_URL, WBS_FORM_EXTERNAL_URL } from '../config/site';
+import { WBS_API_URL } from '../config/site';
 import RetroStars from './decorations/RetroStars.astro';
 import Checkerboard from './decorations/Checkerboard.astro';
-
-const isPlaceholder = WBS_FORM_URL.includes('PLACEHOLDER');
-const externalFormUrl = isPlaceholder ? WBS_FORM_URL : WBS_FORM_EXTERNAL_URL;
 ---
 
 <!-- Modal Dialog WBS (Whistleblowing System) -->
@@ -47,8 +44,8 @@ const externalFormUrl = isPlaceholder ? WBS_FORM_URL : WBS_FORM_EXTERNAL_URL;
     </div>
 
     <!-- Scrollable Modal Body -->
-    <div class="wbs-modal-scroll">
-      <!-- Header Visual Nusantara / Batik Artwork (Referensi Gambar 1) -->
+    <div class="wbs-modal-scroll" id="wbs-modal-scroll">
+      <!-- Header Visual Nusantara / Batik Artwork -->
       <div class="wbs-banner-header">
         <img
           src="/images/wbs-header.svg"
@@ -56,104 +53,390 @@ const externalFormUrl = isPlaceholder ? WBS_FORM_URL : WBS_FORM_EXTERNAL_URL;
           class="wbs-banner-img"
           width="800"
           height="200"
-          loading="lazy"
         />
       </div>
 
-      <!-- Main Instruction Card -->
-      <div class="wbs-intro-card card-retro">
-        <div class="intro-titles">
-          <h2 class="wbs-modal-title" id="wbs-modal-title">
-            WBS BEM PKN STAN
-          </h2>
-          <p class="wbs-modal-desc" id="wbs-modal-desc">
-            Isi formulir dengan data yang benar dan periksa kembali jawaban sebelum mengirimkannya.
-          </p>
+      <!-- Header Card Formulir (Gaya Google Forms + Itjen Retro) -->
+      <div class="wbs-form-header-card card-retro" id="wbs-form-header-card">
+        <div class="wbs-card-top-accent" aria-hidden="true"></div>
+        <div class="wbs-header-body">
+          <div class="wbs-header-title-row">
+            <h2 class="wbs-modal-title" id="wbs-modal-title">
+              Formulir Whistleblowing System
+            </h2>
+            <span class="wbs-step-pill" id="wbs-step-pill">Bagian 1 dari 4</span>
+          </div>
+
+          <div class="wbs-account-strip">
+            <div class="wbs-account-row">
+              <strong id="wbs-user-email">Akun @pknstan.ac.id terautentikasi</strong>
+              <span class="wbs-cloud-badge" title="Terhubung ke portal Itjen">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z" />
+                  <polyline points="9 14 11 16 15 12" />
+                </svg>
+                <span>Terverifikasi</span>
+              </span>
+            </div>
+            <p class="wbs-modal-desc" id="wbs-modal-desc">
+              Nama dan alamat email akun Google PKN STAN Anda akan direkam saat Anda mengupload file dan mengirimkan formulir ini.
+            </p>
+          </div>
+
+          <div class="wbs-required-legend" id="wbs-required-legend">
+            * Menunjukkan pertanyaan yang wajib diisi
+          </div>
         </div>
       </div>
 
-      <!-- Form Container: Live Iframe or Friendly Simulation State -->
-      <div class="wbs-form-container card-retro">
-        {isPlaceholder ? (
-          <div class="wbs-placeholder-state">
-            <div class="placeholder-icon" aria-hidden="true">📋</div>
-            <h3 class="placeholder-title">Formulir WBS Siap Ditautkan</h3>
-            <p class="placeholder-desc">
-              Sistem telah siap menyematkan formulir pengaduan Google Forms. Anda dapat mengganti nilai <code>WBS_FORM_URL</code> pada file <code>src/config/site.ts</code> dengan URL formulir Google Form Anda.
-            </p>
-
-            <div class="placeholder-action-box">
-              <span class="placeholder-url-label">URL Konfigurasi Saat Ini:</span>
-              <code class="placeholder-url-text">{WBS_FORM_URL}</code>
+      <!-- Form Container Multi-Step -->
+      <form id="wbs-native-form" class="wbs-form-stack" novalidate>
+        <!-- ==================== STEP 1: PEMBUKA ==================== -->
+        <div class="wbs-step-panel is-active" data-step="1" id="wbs-step-1">
+          <div class="wbs-q-card card-retro">
+            <div class="wbs-welcome-copy">
+              <p><strong>Selamat datang di Whistleblowing System (WBS) Inspektorat Jenderal BEM PKN STAN!</strong></p>
+              <p>
+                WBS adalah mekanisme penyampaian pengaduan dugaan pelanggaran yang telah terjadi atau akan terjadi yang melibatkan Pengurus BEM PKN STAN. Jika Anda melihat atau mengetahui dugaan pelanggaran yang dilakukan Pengurus BEM PKN STAN, silakan melapor disini.
+              </p>
+              <p>
+                Inspektorat Jenderal BEM PKN STAN akan <strong>MERAHASIAKAN &amp; MELINDUNGI</strong> Anda. Anda juga bisa memilih untuk tidak merahasiakan identitas Anda karena fokus dalam pengaduan ini ialah materi yang disampaikan.
+              </p>
             </div>
+          </div>
 
-            <!-- Preview Simulasi Form Dummy -->
-            <div class="form-preview-dummy">
-              <div class="dummy-field">
-                <label class="label-retro">1. Kategori Pengaduan</label>
-                <div class="dummy-input">Penyimpangan Anggaran / Pelanggaran Etika Ormawa</div>
-              </div>
-              <div class="dummy-field">
-                <label class="label-retro">2. Pihak Terlapor (Who)</label>
-                <div class="dummy-input">Nama Panitia / Lembaga Ormawa terkait</div>
-              </div>
-              <div class="dummy-field">
-                <label class="label-retro">3. Uraian Kronologis Kejadian (What, Where, When, How)</label>
-                <div class="dummy-textarea">Jelaskan kronologi kejadian secara lengkap beserta bukti lampiran...</div>
-              </div>
-            </div>
-
-            <div class="placeholder-buttons">
-              <a
-                href={WBS_FORM_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                class="btn-retro btn-retro-navy"
-              >
-                <span>Buka Formulir di Tab Baru</span>
-                <span aria-hidden="true">↗</span>
-              </a>
-              <button
-                type="button"
-                class="btn-retro btn-retro-outline"
-                id="btn-close-wbs-placeholder"
-              >
-                TUTUP
+          <div class="wbs-step-nav">
+            <div class="wbs-nav-left">
+              <button type="button" class="btn-retro btn-retro-navy" id="btn-step1-next">
+                <span>Berikutnya</span>
+                <span aria-hidden="true">→</span>
               </button>
             </div>
           </div>
-        ) : (
-          <div class="wbs-iframe-wrapper">
-            <iframe
-              src={WBS_FORM_URL}
-              width="100%"
-              height="680"
-              title="Formulir Whistleblowing System BEM PKN STAN"
-              class="wbs-google-iframe"
-              allow="clipboard-write"
-              style="border: 0;"
-            >
-              Memuat formulir pengaduan...
-            </iframe>
-            <p class="wbs-iframe-helper">
-              Mengalami kendala memuat formulir atau diminta login ulang di dalam kotak? Gunakan tombol <strong>"Buka Formulir di Tab Baru"</strong> di bawah.
+        </div>
+
+        <!-- ==================== STEP 2: DATA DIRI ==================== -->
+        <div class="wbs-step-panel" data-step="2" id="wbs-step-2">
+          <div class="wbs-section-banner card-retro">
+            <div class="wbs-section-bar">DATA DIRI</div>
+            <p class="wbs-section-desc">
+              Bagian ini berisikan data diri pelapor, bila Anda ingin merahasiakannya dapat diisi "-".
             </p>
           </div>
-        )}
-      </div>
+
+          <!-- Nama (Optional) * -->
+          <div class="wbs-q-card card-retro" data-field-card="nama">
+            <label for="wbs-nama" class="wbs-q-label">
+              Nama (Optional) <span class="wbs-req-star" aria-hidden="true">*</span>
+            </label>
+            <p class="wbs-q-helper">*Jika dirahasiakan cukup isi dengan "-"</p>
+            <input
+              type="text"
+              id="wbs-nama"
+              name="nama"
+              class="wbs-line-input"
+              placeholder="Jawaban Anda"
+              required
+              aria-required="true"
+            />
+            <span class="wbs-field-error" role="alert"></span>
+          </div>
+
+          <!-- Kelas dan Prodi (Optional) * -->
+          <div class="wbs-q-card card-retro" data-field-card="kelasProdi">
+            <label for="wbs-kelas-prodi" class="wbs-q-label">
+              Kelas dan Prodi (Optional) <span class="wbs-req-star" aria-hidden="true">*</span>
+            </label>
+            <p class="wbs-q-helper">*Jika dirahasiakan cukup isi dengan "-"</p>
+            <input
+              type="text"
+              id="wbs-kelas-prodi"
+              name="kelasProdi"
+              class="wbs-line-input"
+              placeholder="Jawaban Anda"
+              required
+              aria-required="true"
+            />
+            <span class="wbs-field-error" role="alert"></span>
+          </div>
+
+          <!-- NPM (Optional) * -->
+          <div class="wbs-q-card card-retro" data-field-card="npm">
+            <label for="wbs-npm" class="wbs-q-label">
+              NPM (Optional) <span class="wbs-req-star" aria-hidden="true">*</span>
+            </label>
+            <p class="wbs-q-helper">*Jika dirahasiakan cukup isi dengan "-"</p>
+            <input
+              type="text"
+              id="wbs-npm"
+              name="npm"
+              class="wbs-line-input"
+              placeholder="Jawaban Anda"
+              required
+              aria-required="true"
+            />
+            <span class="wbs-field-error" role="alert"></span>
+          </div>
+
+          <div class="wbs-step-nav">
+            <div class="wbs-nav-left">
+              <button type="button" class="btn-retro btn-retro-outline btn-wbs-prev" data-prev="1">
+                <span aria-hidden="true">←</span>
+                <span>Kembali</span>
+              </button>
+              <button type="button" class="btn-retro btn-retro-navy btn-wbs-next" data-next="3">
+                <span>Berikutnya</span>
+                <span aria-hidden="true">→</span>
+              </button>
+            </div>
+            <button type="button" class="btn-wbs-clear">Kosongkan formulir</button>
+          </div>
+        </div>
+
+        <!-- ==================== STEP 3: MASALAH ==================== -->
+        <div class="wbs-step-panel" data-step="3" id="wbs-step-3">
+          <div class="wbs-section-banner card-retro">
+            <div class="wbs-section-bar">MASALAH</div>
+            <p class="wbs-section-desc">
+              Pada bagian ini, Anda dipersilakan untuk melaporkan dugaan pelanggaran dengan jelas dan selengkap-lengkapnya.
+            </p>
+          </div>
+
+          <!-- Apa yang terjadi? * -->
+          <div class="wbs-q-card card-retro" data-field-card="apa">
+            <label for="wbs-apa" class="wbs-q-label">
+              Apa yang terjadi? <span class="wbs-req-star" aria-hidden="true">*</span>
+            </label>
+            <textarea
+              id="wbs-apa"
+              name="apa"
+              rows="2"
+              class="wbs-line-input wbs-textarea"
+              placeholder="Jawaban Anda"
+              required
+              aria-required="true"
+            ></textarea>
+            <span class="wbs-field-error" role="alert"></span>
+          </div>
+
+          <!-- Kapan peristiwa tersebut terjadi? * -->
+          <div class="wbs-q-card card-retro" data-field-card="kapan">
+            <label for="wbs-kapan" class="wbs-q-label">
+              Kapan peristiwa tersebut terjadi? <span class="wbs-req-star" aria-hidden="true">*</span>
+            </label>
+            <input
+              type="text"
+              id="wbs-kapan"
+              name="kapan"
+              class="wbs-line-input"
+              placeholder="Jawaban Anda"
+              required
+              aria-required="true"
+            />
+            <span class="wbs-field-error" role="alert"></span>
+          </div>
+
+          <!-- Dimana peristiwa tersebut terjadi? * -->
+          <div class="wbs-q-card card-retro" data-field-card="dimana">
+            <label for="wbs-dimana" class="wbs-q-label">
+              Dimana peristiwa tersebut terjadi? <span class="wbs-req-star" aria-hidden="true">*</span>
+            </label>
+            <input
+              type="text"
+              id="wbs-dimana"
+              name="dimana"
+              class="wbs-line-input"
+              placeholder="Jawaban Anda"
+              required
+              aria-required="true"
+            />
+            <span class="wbs-field-error" role="alert"></span>
+          </div>
+
+          <!-- Siapa saja yang terlibat peristiwa itu? * -->
+          <div class="wbs-q-card card-retro" data-field-card="siapa">
+            <label for="wbs-siapa" class="wbs-q-label">
+              Siapa saja yang terlibat peristiwa itu? <span class="wbs-req-star" aria-hidden="true">*</span>
+            </label>
+            <textarea
+              id="wbs-siapa"
+              name="siapa"
+              rows="2"
+              class="wbs-line-input wbs-textarea"
+              placeholder="Jawaban Anda"
+              required
+              aria-required="true"
+            ></textarea>
+            <span class="wbs-field-error" role="alert"></span>
+          </div>
+
+          <!-- Mengapa mereka melakukan peristiwa itu? * -->
+          <div class="wbs-q-card card-retro" data-field-card="mengapa">
+            <label for="wbs-mengapa" class="wbs-q-label">
+              Mengapa mereka melakukan peristiwa itu? <span class="wbs-req-star" aria-hidden="true">*</span>
+            </label>
+            <textarea
+              id="wbs-mengapa"
+              name="mengapa"
+              rows="2"
+              class="wbs-line-input wbs-textarea"
+              placeholder="Jawaban Anda"
+              required
+              aria-required="true"
+            ></textarea>
+            <span class="wbs-field-error" role="alert"></span>
+          </div>
+
+          <!-- Bagaimana peristiwa itu terjadi? * -->
+          <div class="wbs-q-card card-retro" data-field-card="bagaimana">
+            <label for="wbs-bagaimana" class="wbs-q-label">
+              Bagaimana peristiwa itu terjadi? <span class="wbs-req-star" aria-hidden="true">*</span>
+            </label>
+            <textarea
+              id="wbs-bagaimana"
+              name="bagaimana"
+              rows="2"
+              class="wbs-line-input wbs-textarea"
+              placeholder="Jawaban Anda"
+              required
+              aria-required="true"
+            ></textarea>
+            <span class="wbs-field-error" role="alert"></span>
+          </div>
+
+          <!-- Hal-hal lain yang ingin disampaikan (TIDAK WAJIB) -->
+          <div class="wbs-q-card card-retro" data-field-card="lainnya">
+            <label for="wbs-lainnya" class="wbs-q-label">
+              Hal-hal lain yang ingin disampaikan
+            </label>
+            <textarea
+              id="wbs-lainnya"
+              name="lainnya"
+              rows="2"
+              class="wbs-line-input wbs-textarea"
+              placeholder="Jawaban Anda"
+            ></textarea>
+          </div>
+
+          <div class="wbs-step-nav">
+            <div class="wbs-nav-left">
+              <button type="button" class="btn-retro btn-retro-outline btn-wbs-prev" data-prev="2">
+                <span aria-hidden="true">←</span>
+                <span>Kembali</span>
+              </button>
+              <button type="button" class="btn-retro btn-retro-navy btn-wbs-next" data-next="4">
+                <span>Berikutnya</span>
+                <span aria-hidden="true">→</span>
+              </button>
+            </div>
+            <button type="button" class="btn-wbs-clear">Kosongkan formulir</button>
+          </div>
+        </div>
+
+        <!-- ==================== STEP 4: PENUTUP ==================== -->
+        <div class="wbs-step-panel" data-step="4" id="wbs-step-4">
+          <div class="wbs-section-banner card-retro">
+            <div class="wbs-section-bar">PENUTUP</div>
+          </div>
+
+          <!-- No Handphone * -->
+          <div class="wbs-q-card card-retro" data-field-card="noHp">
+            <label for="wbs-nohp" class="wbs-q-label">
+              No Handphone <span class="wbs-req-star" aria-hidden="true">*</span>
+            </label>
+            <input
+              type="tel"
+              id="wbs-nohp"
+              name="noHp"
+              class="wbs-line-input"
+              placeholder="Jawaban Anda"
+              inputmode="tel"
+              required
+              aria-required="true"
+            />
+            <span class="wbs-field-error" role="alert"></span>
+          </div>
+
+          <!-- Bukti Pengaduan * -->
+          <div class="wbs-q-card card-retro" data-field-card="bukti">
+            <label for="wbs-file-input" class="wbs-q-label">
+              Bukti Pengaduan <span class="wbs-req-star" aria-hidden="true">*</span>
+            </label>
+            <p class="wbs-q-helper">Upload maksimum 5 file yang didukung. Maks 10 MB per file.</p>
+
+            <div class="wbs-upload-zone" id="wbs-upload-zone">
+              <input
+                type="file"
+                id="wbs-file-input"
+                multiple
+                accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.mp4,.mp3,.wav,.zip,.rar,.txt"
+                class="wbs-file-hidden"
+              />
+              <button type="button" class="btn-wbs-add-file" id="btn-wbs-add-file">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                  <polyline points="17 8 12 3 7 8" />
+                  <line x1="12" y1="3" x2="12" y2="15" />
+                </svg>
+                <span>Tambahkan file</span>
+              </button>
+              <span class="wbs-upload-hint" id="wbs-upload-count-hint">Belum ada file dipilih (0 / 5)</span>
+            </div>
+
+            <ul class="wbs-file-list" id="wbs-file-list" aria-live="polite"></ul>
+            <span class="wbs-field-error" role="alert"></span>
+          </div>
+
+          <!-- Status Pengiriman / Galat -->
+          <div class="wbs-submit-status" id="wbs-submit-status" style="display: none;" role="status" aria-live="polite"></div>
+
+          <div class="wbs-step-nav">
+            <div class="wbs-nav-left">
+              <button type="button" class="btn-retro btn-retro-outline btn-wbs-prev" data-prev="3" id="btn-step4-prev">
+                <span aria-hidden="true">←</span>
+                <span>Kembali</span>
+              </button>
+              <button type="submit" class="btn-retro btn-wbs-submit" id="btn-wbs-submit">
+                <span id="btn-wbs-submit-text">Kirim</span>
+              </button>
+            </div>
+            <button type="button" class="btn-wbs-clear">Kosongkan formulir</button>
+          </div>
+        </div>
+
+        <!-- ==================== STEP 5: TERKIRIM ==================== -->
+        <div class="wbs-step-panel" data-step="5" id="wbs-step-5">
+          <div class="wbs-q-card card-retro wbs-success-card">
+            <div class="wbs-success-icon" aria-hidden="true">
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6">
+                <polyline points="20 6 9 17 4 12" />
+              </svg>
+            </div>
+            <h3 class="wbs-success-title">Laporan Pengaduan Anda Telah Dicatat</h3>
+            <p class="wbs-success-desc">
+              Terima kasih telah berpartisipasi menjaga integritas BEM PKN STAN. Laporan dan bukti Anda telah diteruskan secara aman ke tim Inspektorat Jenderal.
+            </p>
+            <div class="wbs-ticket-box">
+              <span>Nomor Tiket Laporan:</span>
+              <strong id="wbs-ticket-result">WBS-000000</strong>
+            </div>
+            <div class="wbs-success-actions">
+              <button type="button" class="btn-retro btn-retro-outline" id="btn-wbs-send-another">
+                Kirim laporan lain
+              </button>
+              <button type="button" class="btn-retro btn-retro-navy" id="btn-wbs-finish-close">
+                Tutup Formulir
+              </button>
+            </div>
+          </div>
+        </div>
+      </form>
 
       <!-- Action Bottom Bar -->
       <div class="wbs-modal-bottom-actions">
-        <a
-          href={externalFormUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          class="btn-retro btn-retro-sm btn-retro-outline"
-        >
-          <span>Buka Formulir di Tab Baru</span>
-          <span aria-hidden="true">↗</span>
-        </a>
-
+        <span class="wbs-privacy-foot">
+          Kerahasiaan pelapor dilindungi sesuai Perpresma Nomor 01 Tahun 2025.
+        </span>
         <button
           type="button"
           class="btn-retro btn-retro-sm"
@@ -166,6 +449,10 @@ const externalFormUrl = isPlaceholder ? WBS_FORM_URL : WBS_FORM_EXTERNAL_URL;
   </div>
 </div>
 
+<script define:vars={{ wbsApiUrl: WBS_API_URL }}>
+  window.__WBS_API_URL__ = wbsApiUrl;
+</script>
+
 <style>
   .wbs-modal-backdrop {
     position: fixed;
@@ -176,7 +463,7 @@ const externalFormUrl = isPlaceholder ? WBS_FORM_URL : WBS_FORM_EXTERNAL_URL;
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: clamp(12px, 3vw, 24px);
+    padding: clamp(10px, 3vw, 24px);
     opacity: 0;
     visibility: hidden;
     transition: opacity 0.25s ease, visibility 0.25s ease;
@@ -189,7 +476,7 @@ const externalFormUrl = isPlaceholder ? WBS_FORM_URL : WBS_FORM_EXTERNAL_URL;
 
   .wbs-modal-dialog {
     width: 100%;
-    max-width: 820px;
+    max-width: 780px;
     max-height: 92vh;
     background-color: var(--cream);
     border: var(--border-thick);
@@ -264,10 +551,10 @@ const externalFormUrl = isPlaceholder ? WBS_FORM_URL : WBS_FORM_EXTERNAL_URL;
     overflow-y: auto;
     overscroll-behavior: contain;
     -webkit-overflow-scrolling: touch;
-    padding: 20px;
+    padding: 18px 20px;
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: 14px;
   }
 
   .wbs-modal-scroll > * {
@@ -289,167 +576,508 @@ const externalFormUrl = isPlaceholder ? WBS_FORM_URL : WBS_FORM_EXTERNAL_URL;
   .wbs-banner-img {
     width: 100%;
     height: auto;
-    max-height: 180px;
+    max-height: 150px;
     object-fit: contain;
     object-position: center;
     display: block;
   }
 
-  /* Intro Card */
-  .wbs-intro-card {
-    padding: clamp(14px, 2.5vw, 20px);
-    background-color: var(--cream-pure);
-  }
-
-  .wbs-intro-card:hover,
-  .wbs-form-container:hover {
+  /* Disable jumpy hover transform inside modal cards */
+  .wbs-form-header-card:hover,
+  .wbs-section-banner:hover,
+  .wbs-q-card:hover {
     transform: none;
     box-shadow: var(--shadow-retro);
   }
 
-  .wbs-modal-title {
-    font-size: clamp(1.2rem, 2.6vw, 1.55rem);
-    color: var(--navy);
-    margin-bottom: 4px;
-    font-weight: 900;
-  }
-
-  .wbs-modal-desc {
-    font-size: clamp(0.85rem, 1.8vw, 0.95rem);
-    color: var(--navy-muted);
-    line-height: 1.5;
-    margin-bottom: 0;
-  }
-
-  /* Form Container */
-  .wbs-form-container {
+  /* Form Header Card (Mirroring Google Forms Top Card) */
+  .wbs-form-header-card {
     background-color: var(--cream-pure);
-    padding: clamp(8px, 2vw, 16px);
     overflow: hidden;
   }
 
-  .wbs-iframe-wrapper {
+  .wbs-card-top-accent {
+    height: 8px;
+    background: linear-gradient(90deg, var(--navy) 0%, var(--navy-surface) 70%, var(--lime) 100%);
+    border-bottom: var(--border-thin);
+  }
+
+  .wbs-header-body {
+    padding: clamp(14px, 2.5vw, 20px);
     display: flex;
     flex-direction: column;
     gap: 10px;
   }
 
-  .wbs-google-iframe {
-    border: none;
-    width: 100%;
-    height: 680px;
-    min-height: 520px;
-    background-color: #ffffff;
-    border-radius: var(--radius-xs);
-    display: block;
+  .wbs-header-title-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
   }
 
-  .wbs-iframe-helper {
-    font-size: 0.78rem;
-    color: var(--navy-muted);
-    text-align: center;
-    margin: 0;
-    line-height: 1.4;
-    padding-inline: 8px;
-  }
-
-  /* Placeholder State */
-  .wbs-placeholder-state {
-    text-align: center;
-    padding: 20px 10px;
-  }
-
-  .placeholder-icon {
-    font-size: 2.8rem;
-    margin-bottom: 12px;
-  }
-
-  .placeholder-title {
-    font-size: 1.3rem;
+  .wbs-modal-title {
+    font-size: clamp(1.2rem, 2.6vw, 1.55rem);
     color: var(--navy);
-    margin-bottom: 8px;
+    margin: 0;
+    font-weight: 900;
   }
 
-  .placeholder-desc {
-    font-size: 0.9rem;
+  .wbs-step-pill {
+    font-family: var(--font-display);
+    font-size: 0.7rem;
+    font-weight: 800;
+    background-color: var(--lime);
+    color: var(--navy);
+    border: var(--border-thin);
+    border-radius: var(--radius-pill);
+    padding: 4px 10px;
+    white-space: nowrap;
+  }
+
+  .wbs-account-strip {
+    padding-top: 10px;
+    border-top: 1px solid var(--cream-border);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .wbs-account-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 0.85rem;
+    color: var(--navy);
+  }
+
+  .wbs-cloud-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--status-active-text);
+    background-color: var(--status-active-bg);
+    border: 1px solid var(--status-active-border);
+    padding: 2px 8px;
+    border-radius: var(--radius-pill);
+  }
+
+  .wbs-modal-desc {
+    font-size: 0.82rem;
     color: var(--navy-muted);
-    max-width: 600px;
-    margin-inline: auto;
-    margin-bottom: 20px;
+    line-height: 1.45;
+    margin: 0;
+  }
+
+  .wbs-required-legend {
+    padding-top: 8px;
+    border-top: 1px solid var(--cream-border);
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #c62828;
+  }
+
+  /* Multi-step Form Stack */
+  .wbs-form-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .wbs-step-panel {
+    display: none;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .wbs-step-panel.is-active {
+    display: flex;
+  }
+
+  /* Section Banner Card (DATA DIRI, MASALAH, PENUTUP) */
+  .wbs-section-banner {
+    background-color: var(--cream-pure);
+    overflow: hidden;
+  }
+
+  .wbs-section-bar {
+    background-color: var(--navy);
+    color: var(--cream-pure);
+    font-family: var(--font-display);
+    font-size: 0.88rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    padding: 10px 18px;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    border-bottom: 3px solid var(--lime);
+  }
+
+  .wbs-section-desc {
+    padding: 14px 18px;
+    margin: 0;
+    font-size: 0.88rem;
+    color: var(--navy);
     line-height: 1.5;
   }
 
-  .placeholder-action-box {
-    background-color: var(--cream);
-    border: var(--border-thin);
-    border-radius: var(--radius-sm);
-    padding: 12px;
-    margin-bottom: 24px;
-    max-width: 620px;
-    margin-inline: auto;
-    text-align: left;
+  /* Question Cards */
+  .wbs-q-card {
+    background-color: var(--cream-pure);
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    transition: border-color 0.15s ease;
   }
 
-  .placeholder-url-label {
-    display: block;
-    font-family: var(--font-display);
-    font-size: 0.725rem;
-    font-weight: 700;
-    color: var(--navy);
-    margin-bottom: 4px;
+  .wbs-q-card.has-error {
+    border-color: #c62828;
+    box-shadow: 4px 4px 0px #c62828;
   }
 
-  .placeholder-url-text {
-    display: block;
-    word-break: break-all;
-    font-size: 0.825rem;
-    color: var(--sky-dark);
-  }
-
-  /* Preview Dummy */
-  .form-preview-dummy {
-    background-color: var(--cream-card);
-    border: var(--border-dashed);
-    border-radius: var(--radius-sm);
-    padding: 18px;
-    margin-bottom: 24px;
-    text-align: left;
+  .wbs-welcome-copy {
     display: flex;
     flex-direction: column;
     gap: 12px;
+    font-size: 0.92rem;
+    color: var(--navy);
+    line-height: 1.6;
   }
 
-  .dummy-input {
-    background: #fff;
-    border: var(--border-thin);
-    padding: 8px 12px;
-    border-radius: var(--radius-xs);
-    font-size: 0.85rem;
+  .wbs-welcome-copy p {
+    margin: 0;
+  }
+
+  .wbs-q-label {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--navy);
+    line-height: 1.4;
+  }
+
+  .wbs-req-star {
+    color: #c62828;
+    font-weight: 800;
+    margin-left: 2px;
+  }
+
+  .wbs-q-helper {
+    margin: 0;
+    font-size: 0.82rem;
     color: var(--navy-muted);
+    line-height: 1.4;
   }
 
-  .dummy-textarea {
-    background: #fff;
-    border: var(--border-thin);
+  /* Clean Underline Input (Google Forms feel inside retro card) */
+  .wbs-line-input {
+    width: 100%;
+    max-width: 100%;
+    padding: 10px 4px 8px;
+    border: none;
+    border-bottom: 1.5px solid var(--cream-border);
+    border-radius: 0;
+    background-color: transparent;
+    color: var(--navy);
+    font-family: var(--font-body);
+    font-size: 0.92rem;
+    font-weight: 500;
+    transition: border-color 0.2s ease;
+  }
+
+  .wbs-line-input::placeholder {
+    color: rgba(25, 72, 95, 0.45);
+  }
+
+  .wbs-line-input:focus {
+    outline: none;
+    border-bottom: 2px solid var(--navy);
+  }
+
+  .wbs-textarea {
+    resize: vertical;
+    min-height: 44px;
+    line-height: 1.5;
+  }
+
+  .wbs-field-error {
+    display: none;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #c62828;
+    margin-top: 2px;
+  }
+
+  .wbs-q-card.has-error .wbs-field-error {
+    display: block;
+  }
+
+  /* File Upload Zone */
+  .wbs-upload-zone {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-top: 4px;
     padding: 12px;
-    border-radius: var(--radius-xs);
-    font-size: 0.85rem;
-    color: var(--navy-muted);
-    min-height: 60px;
+    border: 1.5px dashed var(--navy-muted);
+    border-radius: var(--radius-sm);
+    background-color: var(--cream-card);
+    transition: background-color 0.15s ease, border-color 0.15s ease;
   }
 
-  .placeholder-buttons {
+  .wbs-upload-zone.is-dragover {
+    background-color: var(--lime-light);
+    border-color: var(--navy);
+  }
+
+  .wbs-file-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .btn-wbs-add-file {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    background-color: var(--cream-pure);
+    color: var(--navy);
+    border: var(--border-thin);
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-retro-xs);
+    font-family: var(--font-body);
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color var(--transition-fast), transform var(--transition-fast);
+  }
+
+  .btn-wbs-add-file:hover {
+    background-color: var(--lime-light);
+    transform: translate(-1px, -1px);
+  }
+
+  .wbs-upload-hint {
+    font-size: 0.8rem;
+    color: var(--navy-muted);
+  }
+
+  .wbs-file-list {
+    list-style: none;
+    margin: 4px 0 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .wbs-file-list:empty {
+    display: none;
+  }
+
+  :global(.wbs-file-item) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 12px;
+    background-color: var(--cream-card);
+    border: var(--border-thin);
+    border-radius: var(--radius-sm);
+    font-size: 0.82rem;
+    color: var(--navy);
+  }
+
+  :global(.wbs-file-meta) {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  :global(.wbs-file-name) {
+    font-weight: 700;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  :global(.wbs-file-size) {
+    font-size: 0.75rem;
+    color: var(--navy-muted);
+    flex-shrink: 0;
+  }
+
+  :global(.btn-wbs-remove-file) {
+    background: var(--cream-pure);
+    border: 1px solid var(--navy);
+    color: var(--navy);
+    width: 24px;
+    height: 24px;
+    border-radius: var(--radius-xs);
+    font-weight: 800;
+    font-size: 0.75rem;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  :global(.btn-wbs-remove-file:hover) {
+    background: #fde8e8;
+    color: #c62828;
+    border-color: #c62828;
+  }
+
+  /* Navigation & Clear Action Row */
+  .wbs-step-nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-top: 4px;
+  }
+
+  .wbs-nav-left {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .btn-wbs-submit {
+    background-color: var(--navy);
+    color: var(--lime);
+    min-width: 120px;
+  }
+
+  .btn-wbs-submit:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+  }
+
+  .btn-wbs-clear {
+    background: none;
+    border: none;
+    color: var(--navy);
+    font-family: var(--font-body);
+    font-size: 0.82rem;
+    font-weight: 700;
+    cursor: pointer;
+    padding: 6px 4px;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .btn-wbs-clear:hover {
+    color: #c62828;
+  }
+
+  /* Submit Status Banner */
+  .wbs-submit-status {
+    padding: 12px 16px;
+    border-radius: var(--radius-sm);
+    border: var(--border-thin);
+    font-size: 0.85rem;
+    font-weight: 600;
+    line-height: 1.45;
+  }
+
+  .wbs-submit-status.is-loading {
+    background-color: var(--lime-light);
+    color: var(--navy);
+  }
+
+  .wbs-submit-status.is-error {
+    background-color: #fde8e8;
+    border-color: #c62828;
+    color: #9b1c1c;
+  }
+
+  /* Success Screen */
+  .wbs-success-card {
+    align-items: center;
+    text-align: center;
+    padding: 28px 20px;
+    gap: 14px;
+  }
+
+  .wbs-success-icon {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background-color: var(--lime);
+    color: var(--navy);
+    border: var(--border-thick);
+    box-shadow: var(--shadow-retro-sm);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .wbs-success-title {
+    margin: 0;
+    font-size: 1.25rem;
+    color: var(--navy);
+  }
+
+  .wbs-success-desc {
+    margin: 0;
+    max-width: 520px;
+    font-size: 0.9rem;
+    color: var(--navy-muted);
+    line-height: 1.5;
+  }
+
+  .wbs-ticket-box {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background-color: var(--cream);
+    border: var(--border-thin);
+    border-radius: var(--radius-sm);
+    padding: 8px 16px;
+    font-size: 0.85rem;
+    color: var(--navy);
+  }
+
+  .wbs-ticket-box strong {
+    font-family: var(--font-display);
+    color: var(--navy);
+  }
+
+  .wbs-success-actions {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
-    gap: 12px;
+    gap: 10px;
+    margin-top: 4px;
   }
 
+  /* Bottom Bar */
   .wbs-modal-bottom-actions {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding-top: 4px;
+    gap: 12px;
+    padding-top: 6px;
+    border-top: 1px dashed var(--cream-border);
+  }
+
+  .wbs-privacy-foot {
+    font-size: 0.76rem;
+    color: var(--navy-muted);
+    line-height: 1.4;
   }
 
   @media (max-width: 639px) {
@@ -462,9 +1090,9 @@ const externalFormUrl = isPlaceholder ? WBS_FORM_URL : WBS_FORM_EXTERNAL_URL;
       gap: 12px;
     }
 
-    .wbs-google-iframe {
-      height: 580px;
-      min-height: 480px;
+    .wbs-header-body,
+    .wbs-q-card {
+      padding: 14px;
     }
 
     .wbs-modal-bottom-actions {
@@ -475,18 +1103,368 @@ const externalFormUrl = isPlaceholder ? WBS_FORM_URL : WBS_FORM_EXTERNAL_URL;
 </style>
 
 <script>
-  // WBS MODAL ACCESSIBILITY & CONTROLLER
+  // WBS MODAL ACCESSIBILITY, MULTI-STEP FORM & FILE UPLOAD CONTROLLER
   const wbsModal = document.getElementById('modal-wbs');
-  const wbsModalScroll = wbsModal?.querySelector('.wbs-modal-scroll') as HTMLElement | null;
+  const wbsModalScroll = document.getElementById('wbs-modal-scroll');
   const btnCloseWbs = document.getElementById('btn-close-wbs-modal');
   const btnCloseWbsFooter = document.getElementById('btn-close-wbs-footer');
-  const btnCloseWbsPlaceholder = document.getElementById('btn-close-wbs-placeholder');
+  const wbsForm = document.getElementById('wbs-native-form') as HTMLFormElement | null;
+  const wbsStepPill = document.getElementById('wbs-step-pill');
+  const wbsRequiredLegend = document.getElementById('wbs-required-legend');
+  const wbsUserEmailEl = document.getElementById('wbs-user-email');
+
+  const btnStep1Next = document.getElementById('btn-step1-next');
+  const prevButtons = document.querySelectorAll('.btn-wbs-prev');
+  const nextButtons = document.querySelectorAll('.btn-wbs-next');
+  const clearButtons = document.querySelectorAll('.btn-wbs-clear');
+  const stepPanels = document.querySelectorAll<HTMLElement>('.wbs-step-panel');
+
+  const fileInput = document.getElementById('wbs-file-input') as HTMLInputElement | null;
+  const btnAddFile = document.getElementById('btn-wbs-add-file');
+  const uploadZone = document.getElementById('wbs-upload-zone');
+  const uploadCountHint = document.getElementById('wbs-upload-count-hint');
+  const fileListEl = document.getElementById('wbs-file-list');
+
+  const submitStatusEl = document.getElementById('wbs-submit-status');
+  const btnSubmitWbs = document.getElementById('btn-wbs-submit') as HTMLButtonElement | null;
+  const btnSubmitWbsText = document.getElementById('btn-wbs-submit-text');
+  const btnStep4Prev = document.getElementById('btn-step4-prev') as HTMLButtonElement | null;
+
+  const ticketResultEl = document.getElementById('wbs-ticket-result');
+  const btnSendAnother = document.getElementById('btn-wbs-send-another');
+  const btnFinishClose = document.getElementById('btn-wbs-finish-close');
+
+  const MAX_FILES = 5;
+  const MAX_FILE_SIZE_BYTES = 10 * 1024 * 1024; // 10 MB
+
+  let currentStep = 1;
+  let selectedFiles: File[] = [];
   let lastFocusedTrigger: HTMLElement | null = null;
+  let isSubmitting = false;
+
+  function getAuthenticatedEmail(): string {
+    try {
+      const raw = localStorage.getItem('itjen_user_auth');
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.email) return String(parsed.email);
+      }
+    } catch (_) {}
+    return '';
+  }
+
+  function syncUserEmailDisplay() {
+    const email = getAuthenticatedEmail();
+    if (wbsUserEmailEl) {
+      wbsUserEmailEl.textContent = email || 'Akun @pknstan.ac.id terautentikasi';
+    }
+  }
+
+  function goToStep(stepNum: number) {
+    currentStep = stepNum;
+    stepPanels.forEach((panel) => {
+      const panelStep = parseInt(panel.getAttribute('data-step') || '1', 10);
+      panel.classList.toggle('is-active', panelStep === stepNum);
+    });
+
+    if (wbsStepPill) {
+      if (stepNum <= 4) {
+        wbsStepPill.textContent = `Bagian ${stepNum} dari 4`;
+        wbsStepPill.style.display = 'inline-block';
+      } else {
+        wbsStepPill.textContent = 'Terkirim';
+      }
+    }
+
+    if (wbsRequiredLegend) {
+      wbsRequiredLegend.style.display = stepNum === 2 || stepNum === 3 || stepNum === 4 ? 'block' : 'none';
+    }
+
+    if (wbsModalScroll) {
+      wbsModalScroll.scrollTop = 0;
+    }
+  }
+
+  function clearCardError(card: Element | null) {
+    if (!card) return;
+    card.classList.remove('has-error');
+    const errEl = card.querySelector('.wbs-field-error');
+    if (errEl) errEl.textContent = '';
+  }
+
+  function setCardError(card: Element | null, message: string) {
+    if (!card) return;
+    card.classList.add('has-error');
+    const errEl = card.querySelector('.wbs-field-error');
+    if (errEl) errEl.textContent = message;
+  }
+
+  function validateStep(stepNum: number): boolean {
+    const activePanel = document.getElementById(`wbs-step-${stepNum}`);
+    if (!activePanel) return true;
+
+    let firstInvalid: HTMLElement | null = null;
+    let isValid = true;
+
+    const requiredInputs = activePanel.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('[required]');
+    requiredInputs.forEach((input) => {
+      const card = input.closest('[data-field-card]');
+      if (!input.value.trim()) {
+        isValid = false;
+        setCardError(card, 'Pertanyaan ini wajib diisi.');
+        if (!firstInvalid) firstInvalid = input;
+      } else {
+        clearCardError(card);
+      }
+    });
+
+    // Khusus langkah 4: cek Bukti Pengaduan wajib minimal 1 file
+    if (stepNum === 4) {
+      const buktiCard = activePanel.querySelector('[data-field-card="bukti"]');
+      if (selectedFiles.length === 0) {
+        isValid = false;
+        setCardError(buktiCard, 'Bukti Pengaduan wajib dilampirkan (minimal 1 file).');
+        if (!firstInvalid && btnAddFile) firstInvalid = btnAddFile;
+      } else {
+        clearCardError(buktiCard);
+      }
+    }
+
+    if (!isValid && firstInvalid) {
+      (firstInvalid as HTMLElement).scrollIntoView({ behavior: 'smooth', block: 'center' });
+      (firstInvalid as HTMLElement).focus();
+    }
+
+    return isValid;
+  }
+
+  function formatBytes(bytes: number): string {
+    if (bytes < 1024) return `${bytes} B`;
+    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+    return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+  }
+
+  function renderFileList() {
+    if (!fileListEl || !uploadCountHint) return;
+    fileListEl.innerHTML = '';
+
+    uploadCountHint.textContent =
+      selectedFiles.length === 0
+        ? 'Belum ada file dipilih (0 / 5)'
+        : `${selectedFiles.length} dari 5 file dipilih`;
+
+    selectedFiles.forEach((file, idx) => {
+      const li = document.createElement('li');
+      li.className = 'wbs-file-item';
+
+      const meta = document.createElement('div');
+      meta.className = 'wbs-file-meta';
+
+      const nameSpan = document.createElement('span');
+      nameSpan.className = 'wbs-file-name';
+      nameSpan.textContent = file.name;
+
+      const sizeSpan = document.createElement('span');
+      sizeSpan.className = 'wbs-file-size';
+      sizeSpan.textContent = `(${formatBytes(file.size)})`;
+
+      meta.appendChild(nameSpan);
+      meta.appendChild(sizeSpan);
+
+      const removeBtn = document.createElement('button');
+      removeBtn.type = 'button';
+      removeBtn.className = 'btn-wbs-remove-file';
+      removeBtn.setAttribute('aria-label', `Hapus file ${file.name}`);
+      removeBtn.textContent = '✕';
+      removeBtn.addEventListener('click', () => {
+        selectedFiles.splice(idx, 1);
+        renderFileList();
+      });
+
+      li.appendChild(meta);
+      li.appendChild(removeBtn);
+      fileListEl.appendChild(li);
+    });
+  }
+
+  function addFiles(incoming: FileList | null) {
+    if (!incoming || incoming.length === 0) return;
+    const buktiCard = document.querySelector('[data-field-card="bukti"]');
+    clearCardError(buktiCard);
+
+    for (let i = 0; i < incoming.length; i++) {
+      const file = incoming[i];
+      if (selectedFiles.length >= MAX_FILES) {
+        setCardError(buktiCard, `Maksimal hanya ${MAX_FILES} file yang dapat diunggah.`);
+        break;
+      }
+      if (file.size > MAX_FILE_SIZE_BYTES) {
+        setCardError(buktiCard, `File "${file.name}" melebihi batas maksimal 10 MB.`);
+        continue;
+      }
+      const duplicate = selectedFiles.some((f) => f.name === file.name && f.size === file.size);
+      if (!duplicate) {
+        selectedFiles.push(file);
+      }
+    }
+
+    if (fileInput) fileInput.value = '';
+    renderFileList();
+  }
+
+  function fileToBase64(file: File): Promise<string> {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const res = String(reader.result || '');
+        const commaIdx = res.indexOf(',');
+        resolve(commaIdx >= 0 ? res.slice(commaIdx + 1) : res);
+      };
+      reader.onerror = () => reject(new Error(`Gagal membaca file ${file.name}`));
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function setSubmitStatus(type: 'loading' | 'error' | 'hidden', text = '') {
+    if (!submitStatusEl) return;
+    if (type === 'hidden') {
+      submitStatusEl.style.display = 'none';
+      submitStatusEl.className = 'wbs-submit-status';
+      submitStatusEl.textContent = '';
+      return;
+    }
+    submitStatusEl.style.display = 'block';
+    submitStatusEl.className = `wbs-submit-status is-${type}`;
+    submitStatusEl.textContent = text;
+  }
+
+  function resetWholeForm(skipConfirm = false) {
+    if (!skipConfirm) {
+      const ok = window.confirm('Kosongkan formulir? Semua jawaban dan lampiran yang sudah diisi akan dihapus.');
+      if (!ok) return;
+    }
+    wbsForm?.reset();
+    selectedFiles = [];
+    renderFileList();
+    setSubmitStatus('hidden');
+    document.querySelectorAll('[data-field-card]').forEach((card) => clearCardError(card));
+    goToStep(1);
+  }
+
+  function generateTicketId(): string {
+    const now = new Date();
+    const pad = (n: number) => String(n).padStart(2, '0');
+    const datePart = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}`;
+    const randPart = Math.random().toString(36).substring(2, 6).toUpperCase();
+    return `WBS-${datePart}-${randPart}`;
+  }
+
+  async function handleFormSubmit(e: Event) {
+    e.preventDefault();
+    if (isSubmitting) return;
+    if (!validateStep(4)) return;
+
+    const apiUrl = (window as any).__WBS_API_URL__ || '';
+    if (!apiUrl) {
+      setSubmitStatus(
+        'error',
+        'Endpoint backend WBS (PUBLIC_WBS_API_URL) belum dihubungkan. Silakan deploy docs/apps-script/WbsCode.gs dan tambahkan PUBLIC_WBS_API_URL pada pengaturan environment.'
+      );
+      return;
+    }
+
+    isSubmitting = true;
+    if (btnSubmitWbs) btnSubmitWbs.disabled = true;
+    if (btnStep4Prev) btnStep4Prev.disabled = true;
+    if (btnSubmitWbsText) btnSubmitWbsText.textContent = 'Mengirim...';
+
+    const ticketId = generateTicketId();
+
+    try {
+      const uploadedUrls: string[] = [];
+      let folderUrl = '';
+
+      // 1. Unggah tiap file bukti ke Google Drive via Apps Script
+      for (let i = 0; i < selectedFiles.length; i++) {
+        const file = selectedFiles[i];
+        setSubmitStatus('loading', `Mengunggah bukti pengaduan (${i + 1} dari ${selectedFiles.length}): ${file.name}...`);
+        const base64Data = await fileToBase64(file);
+
+        const uploadRes = await fetch(apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'uploadFile',
+            ticketId,
+            fileName: file.name,
+            mimeType: file.type || 'application/octet-stream',
+            base64Data
+          })
+        });
+
+        const uploadJson = await uploadRes.json();
+        if (!uploadJson || !uploadJson.success || !uploadJson.fileUrl) {
+          throw new Error(uploadJson?.message || `Gagal mengunggah file ${file.name}`);
+        }
+        uploadedUrls.push(uploadJson.fileUrl);
+        if (uploadJson.folderUrl && !folderUrl) folderUrl = uploadJson.folderUrl;
+      }
+
+      // 2. Kirim data laporan lengkap ke Google Spreadsheet
+      setSubmitStatus('loading', 'Menyimpan laporan pengaduan ke sistem WBS Itjen...');
+      const val = (id: string) => (document.getElementById(id) as HTMLInputElement | HTMLTextAreaElement | null)?.value.trim() || '';
+
+      const reportRes = await fetch(apiUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          action: 'submitReport',
+          ticketId,
+          data: {
+            email: getAuthenticatedEmail(),
+            nama: val('wbs-nama'),
+            kelasProdi: val('wbs-kelas-prodi'),
+            npm: val('wbs-npm'),
+            apa: val('wbs-apa'),
+            kapan: val('wbs-kapan'),
+            dimana: val('wbs-dimana'),
+            siapa: val('wbs-siapa'),
+            mengapa: val('wbs-mengapa'),
+            bagaimana: val('wbs-bagaimana'),
+            lainnya: val('wbs-lainnya'),
+            noHp: val('wbs-nohp'),
+            folderUrl,
+            buktiUrls: uploadedUrls
+          }
+        })
+      });
+
+      const reportJson = await reportRes.json();
+      if (!reportJson || !reportJson.success) {
+        throw new Error(reportJson?.message || 'Gagal menyimpan laporan pengaduan.');
+      }
+
+      if (ticketResultEl) {
+        ticketResultEl.textContent = reportJson.ticketId || ticketId;
+      }
+
+      setSubmitStatus('hidden');
+      goToStep(5);
+    } catch (err: any) {
+      setSubmitStatus('error', err?.message || 'Terjadi kesalahan saat mengirim laporan. Silakan coba lagi.');
+    } finally {
+      isSubmitting = false;
+      if (btnSubmitWbs) btnSubmitWbs.disabled = false;
+      if (btnStep4Prev) btnStep4Prev.disabled = false;
+      if (btnSubmitWbsText) btnSubmitWbsText.textContent = 'Kirim';
+    }
+  }
 
   function openWbsModal(triggerElement?: HTMLElement) {
     if (!wbsModal) return;
     lastFocusedTrigger = triggerElement || (document.activeElement as HTMLElement);
 
+    syncUserEmailDisplay();
     wbsModal.classList.add('is-open');
     wbsModal.setAttribute('aria-hidden', 'false');
     document.body.classList.add('modal-open');
@@ -495,7 +1473,6 @@ const externalFormUrl = isPlaceholder ? WBS_FORM_URL : WBS_FORM_EXTERNAL_URL;
       wbsModalScroll.scrollTop = 0;
     }
 
-    // Focus ke close button
     if (btnCloseWbs) {
       setTimeout(() => btnCloseWbs.focus(), 50);
     }
@@ -507,13 +1484,12 @@ const externalFormUrl = isPlaceholder ? WBS_FORM_URL : WBS_FORM_EXTERNAL_URL;
     wbsModal.setAttribute('aria-hidden', 'true');
     document.body.classList.remove('modal-open');
 
-    // Kembalikan fokus
     if (lastFocusedTrigger) {
       lastFocusedTrigger.focus();
     }
   }
 
-  // Hook all triggers
+  // Event Listeners
   document.addEventListener('click', (e) => {
     const trigger = (e.target as HTMLElement).closest('.open-wbs-trigger');
     if (trigger) {
@@ -524,9 +1500,69 @@ const externalFormUrl = isPlaceholder ? WBS_FORM_URL : WBS_FORM_EXTERNAL_URL;
 
   if (btnCloseWbs) btnCloseWbs.addEventListener('click', closeWbsModal);
   if (btnCloseWbsFooter) btnCloseWbsFooter.addEventListener('click', closeWbsModal);
-  if (btnCloseWbsPlaceholder) btnCloseWbsPlaceholder.addEventListener('click', closeWbsModal);
+  if (btnFinishClose) btnFinishClose.addEventListener('click', closeWbsModal);
 
-  // Close on Backdrop Click
+  if (btnStep1Next) {
+    btnStep1Next.addEventListener('click', () => goToStep(2));
+  }
+
+  prevButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const target = parseInt(btn.getAttribute('data-prev') || '1', 10);
+      goToStep(target);
+    });
+  });
+
+  nextButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      if (validateStep(currentStep)) {
+        const target = parseInt(btn.getAttribute('data-next') || '1', 10);
+        goToStep(target);
+      }
+    });
+  });
+
+  clearButtons.forEach((btn) => {
+    btn.addEventListener('click', () => resetWholeForm(false));
+  });
+
+  if (btnSendAnother) {
+    btnSendAnother.addEventListener('click', () => resetWholeForm(true));
+  }
+
+  // Bersihkan error ketika pengguna mulai mengetik
+  wbsForm?.querySelectorAll('input, textarea').forEach((el) => {
+    el.addEventListener('input', () => {
+      const card = el.closest('[data-field-card]');
+      clearCardError(card);
+    });
+  });
+
+  // Upload File Picker & Drag-and-Drop
+  if (btnAddFile && fileInput) {
+    btnAddFile.addEventListener('click', () => fileInput.click());
+    fileInput.addEventListener('change', () => addFiles(fileInput.files));
+  }
+
+  if (uploadZone) {
+    uploadZone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      uploadZone.classList.add('is-dragover');
+    });
+    uploadZone.addEventListener('dragleave', () => {
+      uploadZone.classList.remove('is-dragover');
+    });
+    uploadZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      uploadZone.classList.remove('is-dragover');
+      addFiles(e.dataTransfer?.files || null);
+    });
+  }
+
+  if (wbsForm) {
+    wbsForm.addEventListener('submit', handleFormSubmit);
+  }
+
   if (wbsModal) {
     wbsModal.addEventListener('click', (e) => {
       if (e.target === wbsModal) {
@@ -535,7 +1571,6 @@ const externalFormUrl = isPlaceholder ? WBS_FORM_URL : WBS_FORM_EXTERNAL_URL;
     });
   }
 
-  // Close on Escape Key & Trap Focus inside modal
   document.addEventListener('keydown', (e) => {
     if (!wbsModal?.classList.contains('is-open')) return;
 
@@ -547,7 +1582,7 @@ const externalFormUrl = isPlaceholder ? WBS_FORM_URL : WBS_FORM_EXTERNAL_URL;
     if (e.key === 'Tab') {
       const focusable = Array.from(
         wbsModal.querySelectorAll<HTMLElement>(
-          'a[href], button:not([disabled]), iframe, [tabindex]:not([tabindex="-1"])'
+          'a[href], button:not([disabled]), input:not([disabled]):not([type="file"]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
         )
       ).filter((el) => el.offsetParent !== null);
 
