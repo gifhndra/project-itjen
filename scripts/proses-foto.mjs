@@ -282,6 +282,18 @@ async function main() {
       continue;
     }
 
+    // 2b. Pencocokan langsung berdasarkan NIM/NPM 10 digit di nama berkas (misal: 4131230325.jpg)
+    const nimMatch = baseName.match(/\b(\d{10})\b/);
+    if (nimMatch) {
+      const targetNim = nimMatch[1];
+      const nimCandidate = members.find(m => m.npm === targetNim);
+      if (nimCandidate) {
+        matched.push({ file, member: nimCandidate, rule: 'NIM' });
+        matchedNpms.add(nimCandidate.npm);
+        continue;
+      }
+    }
+
     // 3. Nama file berupa kode kamera (DSC / IMG_)
     if (/^dsc\d+/i.test(baseName) || /^img_\d+/i.test(baseName)) {
       unmatched.push({ file, reason: 'Nama file berupa kode kamera otomatis (bukan nama orang, perlu verifikasi manual)' });

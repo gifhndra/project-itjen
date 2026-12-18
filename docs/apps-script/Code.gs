@@ -119,6 +119,13 @@ function doGet(e) {
         var jabatan = row[3] ? row[3].toString().trim() : "Anggota";
         var nama = row[1] ? row[1].toString().trim() : "";
         var prodi = row[2] ? row[2].toString().trim() : "";
+        var rawFoto = row[6] ? row[6].toString().trim() : "";
+        var fotoUrl = "";
+        if (rawFoto) {
+          fotoUrl = (rawFoto.indexOf("http") === 0 || rawFoto.indexOf("/") === 0)
+            ? rawFoto
+            : "/images/anggota/" + rawFoto;
+        }
 
         // Format tanggal lahir untuk respons (misal "16 Juni")
         var tglLahirFormatted = tgl + " " + NAMA_BULAN[bln];
@@ -129,7 +136,7 @@ function doGet(e) {
           kementerian: kementerian,
           jabatan: jabatan,
           divisi: prodi,
-          fotoUrl: "",
+          fotoUrl: fotoUrl,
           targetPoin: 100,
           tglLahir: tglLahirFormatted
         };

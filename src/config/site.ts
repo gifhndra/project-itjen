@@ -3,8 +3,11 @@
  */
 
 // URL Google Form resmi untuk Whistleblowing System (WBS)
-// Ganti nilai string ini dengan URL Google Form Anda (gunakan parameter ?embedded=true jika tersedia)
-export const WBS_FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLSc-PLACEHOLDER-WBS-FORM-URL/viewform?embedded=true";
+// Diambil dari halaman resmi https://bempknstan.com/wbs/ (parameter ?embedded=true untuk iframe)
+export const WBS_FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLSfZT9k31hv-uo3a1Qe3BbxX488ZCuQjTkCkrX3_v3SawX8BpA/viewform?embedded=true";
+
+// Tautan langsung formulir eksternal (tanpa mode embedded) untuk opsi buka di tab baru
+export const WBS_FORM_EXTERNAL_URL = "https://docs.google.com/forms/d/e/1FAIpQLSfZT9k31hv-uo3a1Qe3BbxX488ZCuQjTkCkrX3_v3SawX8BpA/viewform";
 
 // Google OAuth Client ID untuk autentikasi otomatis domain @pknstan.ac.id
 export const GOOGLE_CLIENT_ID = import.meta.env.PUBLIC_GOOGLE_CLIENT_ID || "1071682994949-g7opdqsu2jqjsj6gnm1rvfcclt1og7km.apps.googleusercontent.com";

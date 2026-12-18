@@ -1,9 +1,10 @@
 ---
-import { WBS_FORM_URL } from '../config/site';
+import { WBS_FORM_URL, WBS_FORM_EXTERNAL_URL } from '../config/site';
 import RetroStars from './decorations/RetroStars.astro';
 import Checkerboard from './decorations/Checkerboard.astro';
 
 const isPlaceholder = WBS_FORM_URL.includes('PLACEHOLDER');
+const externalFormUrl = isPlaceholder ? WBS_FORM_URL : WBS_FORM_EXTERNAL_URL;
 ---
 
 <!-- Modal Dialog WBS (Whistleblowing System) -->
@@ -147,10 +148,15 @@ const isPlaceholder = WBS_FORM_URL.includes('PLACEHOLDER');
               height="720"
               title="Formulir Whistleblowing System BEM PKN STAN"
               class="wbs-google-iframe"
+              loading="lazy"
+              allow="clipboard-write"
               style="border: 0;"
             >
               Memuat formulir pengaduan...
             </iframe>
+            <p class="wbs-iframe-helper">
+              Mengalami kendala memuat formulir atau diminta login ulang di dalam kotak? Gunakan tombol <strong>"Buka Formulir di Tab Baru"</strong> di bawah.
+            </p>
           </div>
         )}
       </div>
@@ -158,7 +164,7 @@ const isPlaceholder = WBS_FORM_URL.includes('PLACEHOLDER');
       <!-- Action Bottom Bar -->
       <div class="wbs-modal-bottom-actions">
         <a
-          href={WBS_FORM_URL}
+          href={externalFormUrl}
           target="_blank"
           rel="noopener noreferrer"
           class="btn-retro btn-retro-sm btn-retro-outline"
@@ -367,14 +373,44 @@ const isPlaceholder = WBS_FORM_URL.includes('PLACEHOLDER');
   /* Form Container */
   .wbs-form-container {
     background-color: var(--cream-pure);
-    padding: 20px;
+    padding: clamp(8px, 2vw, 18px);
     overflow: hidden;
+  }
+
+  .wbs-iframe-wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
   }
 
   .wbs-google-iframe {
     border: none;
     width: 100%;
-    min-height: 600px;
+    height: clamp(540px, 70vh, 760px);
+    min-height: 520px;
+    background-color: #ffffff;
+    border-radius: var(--radius-xs);
+  }
+
+  .wbs-iframe-helper {
+    font-size: 0.78rem;
+    color: var(--navy-muted);
+    text-align: center;
+    margin: 0;
+    line-height: 1.4;
+    padding-inline: 8px;
+  }
+
+  @media (max-width: 639px) {
+    .wbs-modal-scroll {
+      padding: 12px;
+      gap: 14px;
+    }
+
+    .wbs-modal-bottom-actions {
+      flex-wrap: wrap;
+      gap: 10px;
+    }
   }
 
   /* Placeholder State */
@@ -533,10 +569,33 @@ const isPlaceholder = WBS_FORM_URL.includes('PLACEHOLDER');
     });
   }
 
-  // Close on Escape Key
+  // Close on Escape Key & Trap Focus inside modal
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && wbsModal?.classList.contains('is-open')) {
+    if (!wbsModal?.classList.contains('is-open')) return;
+
+    if (e.key === 'Escape') {
       closeWbsModal();
+      return;
+    }
+
+    if (e.key === 'Tab') {
+      const focusable = Array.from(
+        wbsModal.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), iframe, [tabindex]:not([tabindex="-1"])'
+        )
+      ).filter((el) => el.offsetParent !== null);
+
+      if (focusable.length === 0) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
     }
   });
 </script>
