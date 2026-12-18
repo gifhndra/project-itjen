@@ -70,24 +70,6 @@ const externalFormUrl = isPlaceholder ? WBS_FORM_URL : WBS_FORM_EXTERNAL_URL;
             Isi formulir dengan data yang benar dan periksa kembali jawaban sebelum mengirimkannya.
           </p>
         </div>
-
-        <!-- Privacy & Flow Badges -->
-        <div class="wbs-guarantee-box">
-          <div class="guarantee-item">
-            <span class="guarantee-icon" aria-hidden="true">🔒</span>
-            <div>
-              <strong>Kerahasiaan 100% Terjamin</strong>
-              <p>Identitas pelapor dilindungi secara mutlak sesuai Perpresma Nomor 01 Tahun 2025.</p>
-            </div>
-          </div>
-          <div class="guarantee-item">
-            <span class="guarantee-icon" aria-hidden="true">⏱️</span>
-            <div>
-              <strong>Verifikasi Responsif 3×24 Jam</strong>
-              <p>Laporan yang memenuhi syarat 4W+1H segera ditindaklanjuti oleh Sub-Komisi Investigasi.</p>
-            </div>
-          </div>
-        </div>
       </div>
 
       <!-- Form Container: Live Iframe or Friendly Simulation State -->
@@ -145,10 +127,9 @@ const externalFormUrl = isPlaceholder ? WBS_FORM_URL : WBS_FORM_EXTERNAL_URL;
             <iframe
               src={WBS_FORM_URL}
               width="100%"
-              height="720"
+              height="680"
               title="Formulir Whistleblowing System BEM PKN STAN"
               class="wbs-google-iframe"
-              loading="lazy"
               allow="clipboard-write"
               style="border: 0;"
             >
@@ -233,6 +214,7 @@ const externalFormUrl = isPlaceholder ? WBS_FORM_URL : WBS_FORM_EXTERNAL_URL;
     padding: 12px 20px;
     background-color: var(--cream-pure);
     border-bottom: var(--border-thick);
+    flex-shrink: 0;
   }
 
   .topbar-left {
@@ -277,12 +259,19 @@ const externalFormUrl = isPlaceholder ? WBS_FORM_URL : WBS_FORM_EXTERNAL_URL;
 
   /* Scrollable Body */
   .wbs-modal-scroll {
-    flex-grow: 1;
+    flex: 1 1 auto;
+    min-height: 0;
     overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
     padding: 20px;
     display: flex;
     flex-direction: column;
-    gap: 20px;
+    gap: 16px;
+  }
+
+  .wbs-modal-scroll > * {
+    flex-shrink: 0;
   }
 
   /* Banner Artwork */
@@ -300,7 +289,7 @@ const externalFormUrl = isPlaceholder ? WBS_FORM_URL : WBS_FORM_EXTERNAL_URL;
   .wbs-banner-img {
     width: 100%;
     height: auto;
-    max-height: 200px;
+    max-height: 180px;
     object-fit: contain;
     object-position: center;
     display: block;
@@ -308,14 +297,20 @@ const externalFormUrl = isPlaceholder ? WBS_FORM_URL : WBS_FORM_EXTERNAL_URL;
 
   /* Intro Card */
   .wbs-intro-card {
-    padding: clamp(16px, 3vw, 24px);
+    padding: clamp(14px, 2.5vw, 20px);
     background-color: var(--cream-pure);
   }
 
+  .wbs-intro-card:hover,
+  .wbs-form-container:hover {
+    transform: none;
+    box-shadow: var(--shadow-retro);
+  }
+
   .wbs-modal-title {
-    font-size: clamp(1.25rem, 2.8vw, 1.7rem);
+    font-size: clamp(1.2rem, 2.6vw, 1.55rem);
     color: var(--navy);
-    margin-bottom: 6px;
+    margin-bottom: 4px;
     font-weight: 900;
   }
 
@@ -323,57 +318,13 @@ const externalFormUrl = isPlaceholder ? WBS_FORM_URL : WBS_FORM_EXTERNAL_URL;
     font-size: clamp(0.85rem, 1.8vw, 0.95rem);
     color: var(--navy-muted);
     line-height: 1.5;
-    margin-bottom: 16px;
-  }
-
-  .wbs-guarantee-box {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 14px;
-    padding-top: 16px;
-    border-top: 1.5px dashed var(--cream-border);
-  }
-
-  @media (min-width: 600px) {
-    .wbs-guarantee-box {
-      grid-template-columns: 1fr 1fr;
-    }
-  }
-
-  .guarantee-item {
-    display: flex;
-    align-items: flex-start;
-    gap: 12px;
-    background-color: var(--cream);
-    padding: 12px 14px;
-    border: var(--border-thin);
-    border-radius: var(--radius-sm);
-  }
-
-  .guarantee-icon {
-    font-size: 1.4rem;
-    flex-shrink: 0;
-  }
-
-  .guarantee-item strong {
-    display: block;
-    font-family: var(--font-display);
-    font-size: 0.775rem;
-    color: var(--navy);
-    margin-bottom: 4px;
-  }
-
-  .guarantee-item p {
-    font-size: 0.8rem;
-    color: var(--navy-muted);
-    line-height: 1.4;
-    margin: 0;
+    margin-bottom: 0;
   }
 
   /* Form Container */
   .wbs-form-container {
     background-color: var(--cream-pure);
-    padding: clamp(8px, 2vw, 18px);
+    padding: clamp(8px, 2vw, 16px);
     overflow: hidden;
   }
 
@@ -386,10 +337,11 @@ const externalFormUrl = isPlaceholder ? WBS_FORM_URL : WBS_FORM_EXTERNAL_URL;
   .wbs-google-iframe {
     border: none;
     width: 100%;
-    height: clamp(540px, 70vh, 760px);
+    height: 680px;
     min-height: 520px;
     background-color: #ffffff;
     border-radius: var(--radius-xs);
+    display: block;
   }
 
   .wbs-iframe-helper {
@@ -399,18 +351,6 @@ const externalFormUrl = isPlaceholder ? WBS_FORM_URL : WBS_FORM_EXTERNAL_URL;
     margin: 0;
     line-height: 1.4;
     padding-inline: 8px;
-  }
-
-  @media (max-width: 639px) {
-    .wbs-modal-scroll {
-      padding: 12px;
-      gap: 14px;
-    }
-
-    .wbs-modal-bottom-actions {
-      flex-wrap: wrap;
-      gap: 10px;
-    }
   }
 
   /* Placeholder State */
@@ -509,13 +449,35 @@ const externalFormUrl = isPlaceholder ? WBS_FORM_URL : WBS_FORM_EXTERNAL_URL;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding-top: 10px;
+    padding-top: 4px;
+  }
+
+  @media (max-width: 639px) {
+    .wbs-modal-topbar {
+      padding: 10px 14px;
+    }
+
+    .wbs-modal-scroll {
+      padding: 12px;
+      gap: 12px;
+    }
+
+    .wbs-google-iframe {
+      height: 580px;
+      min-height: 480px;
+    }
+
+    .wbs-modal-bottom-actions {
+      flex-wrap: wrap;
+      gap: 10px;
+    }
   }
 </style>
 
 <script>
   // WBS MODAL ACCESSIBILITY & CONTROLLER
   const wbsModal = document.getElementById('modal-wbs');
+  const wbsModalScroll = wbsModal?.querySelector('.wbs-modal-scroll') as HTMLElement | null;
   const btnCloseWbs = document.getElementById('btn-close-wbs-modal');
   const btnCloseWbsFooter = document.getElementById('btn-close-wbs-footer');
   const btnCloseWbsPlaceholder = document.getElementById('btn-close-wbs-placeholder');
@@ -528,6 +490,10 @@ const externalFormUrl = isPlaceholder ? WBS_FORM_URL : WBS_FORM_EXTERNAL_URL;
     wbsModal.classList.add('is-open');
     wbsModal.setAttribute('aria-hidden', 'false');
     document.body.classList.add('modal-open');
+
+    if (wbsModalScroll) {
+      wbsModalScroll.scrollTop = 0;
+    }
 
     // Focus ke close button
     if (btnCloseWbs) {
