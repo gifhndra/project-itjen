@@ -1,18 +1,16 @@
 /**
- * BACKEND REKAP POIN ITJEN BEM PKN STAN (v2)
+ * BACKEND REKAP POIN ITJEN BEM PKN STAN (v3)
  * Menerima request GET: ?nim=...&tgl=...&bln=...
  * 
- * Sumber data:
- * 1. Spreadsheet "DB web" (ID diisi pada variabel DB_ID):
- *    Kolom: NPM | Nama | Program Studi | Jabatan | Tanggal Lahir | Kementerian
- * 2. Spreadsheet Poin (Active Spreadsheet tempat Apps Script berjalan):
- *    Tab: "Poin"
- *    Kolom: NIM | Tanggal | Kegiatan | Kategori | Poin | Keterangan
+ * Sumber data (dalam satu spreadsheet "DB web" atau terpisah via DB_ID):
+ * 1. Sheet anggota ("Sheet1" / "DB web" / "Anggota"):
+ *    Header dideteksi otomatis: NPM/NIM, Nama, Program Studi, Jabatan, Tanggal Lahir, Kementerian, foto
+ * 2. Sheet "Poin":
+ *    Header dideteksi otomatis: NIM/NPM, Nama (opsional), Poin Akhir / Poin
  */
 
-// Ganti nilai DB_ID dengan ID spreadsheet "DB web" Anda
-// Contoh ID: https://docs.google.com/spreadsheets/d/1A2B3C4D.../edit -> "1A2B3C4D..."
-var DB_ID = "MASUKKAN_ID_SPREADSHEET_DB_WEB_DISINI";
+// ID spreadsheet "DB web"
+var DB_ID = "116jQVI8cMpKG69P8Awt4dovOXtT3hk_k7jwD6N6vjbc";
 
 var MAX_GAGAL = 5;        // Batas percobaan gagal per NIM
 var KUNCI_DETIK = 900;    // Lama penguncian rate-limit (15 menit = 900 detik)
@@ -29,7 +27,7 @@ function jsonOut_(obj) {
 }
 
 // Normalisasi teks tanggal lahir agar kebal terhadap variasi spasi / kapitalisasi
-function normalisasiTglLahir_(val, tz) {
+function normalisasiTglLahir_(val) {
   if (val instanceof Date) {
     var d = val.getDate();
     var m = val.getMonth() + 1;
@@ -38,11 +36,14 @@ function normalisasiTglLahir_(val, tz) {
   return (val || "").toString().toLowerCase().replace(/\s+/g, " ").trim();
 }
 
-function tanggalKeTeks_(nilai, tz) {
-  if (nilai instanceof Date) {
-    return Utilities.formatDate(nilai, tz, "yyyy-MM-dd");
+function cariKolom_(headers, kandidat, fallbackIndex) {
+  for (var i = 0; i < headers.length; i++) {
+    var h = (headers[i] || "").toString().toLowerCase().trim();
+    for (var k = 0; k < kandidat.length; k++) {
+      if (h === kandidat[k]) return i;
+    }
   }
-  return nilai ? nilai.toString().trim() : "";
+  return fallbackIndex;
 }
 
 function doGet(e) {
@@ -71,7 +72,7 @@ function doGet(e) {
       });
     }
 
-    // 3. Buka Spreadsheet sumber anggota ("DB web")
+    // 3. Buka Spreadsheet sumber ("DB web")
     var ssAnggota = null;
     if (DB_ID && DB_ID !== "MASUKKAN_ID_SPREADSHEET_DB_WEB_DISINI") {
       try {
@@ -80,19 +81,17 @@ function doGet(e) {
         console.error("Gagal membuka spreadsheet DB_ID: " + errOpen);
       }
     }
-    // Fallback bila DB_ID belum diisi atau berada dalam spreadsheet aktif
     if (!ssAnggota) {
       ssAnggota = SpreadsheetApp.getActiveSpreadsheet();
     }
 
-    var sheetAnggota = ssAnggota.getSheetByName("DB web") || 
-                       ssAnggota.getSheetByName("Anggota") || 
+    var sheetAnggota = ssAnggota.getSheetByName("DB web") ||
+                       ssAnggota.getSheetByName("Anggota") ||
+                       ssAnggota.getSheetByName("Sheet1") ||
                        ssAnggota.getSheets()[0];
 
-    // Spreadsheet aktif untuk tab Poin
     var ssPoin = SpreadsheetApp.getActiveSpreadsheet();
-    var tz = ssPoin.getSpreadsheetTimeZone();
-    var sheetPoin = ssPoin.getSheetByName("Poin");
+    var sheetPoin = ssPoin.getSheetByName("Poin") || ssAnggota.getSheetByName("Poin");
 
     if (!sheetAnggota || !sheetPoin) {
       return jsonOut_({
@@ -104,31 +103,36 @@ function doGet(e) {
     // String tanggal pencocokan, misal: "16 juni", "20 juni"
     var targetTglTeks = (tgl + " " + NAMA_BULAN[bln]).toLowerCase().trim();
 
-    // 4. Cari anggota di DB web
-    // Kolom standar DB web: [0] NPM, [1] Nama, [2] Program Studi, [3] Jabatan, [4] Tanggal Lahir, [5] Kementerian
+    // 4. Cari anggota di DB web (deteksi kolom otomatis dari header baris 1)
     var dataAnggota = sheetAnggota.getDataRange().getValues();
+    var headersAnggota = dataAnggota[0] || [];
+    var colNpm = cariKolom_(headersAnggota, ["npm", "nim"], 2);
+    var colNama = cariKolom_(headersAnggota, ["nama"], 1);
+    var colProdi = cariKolom_(headersAnggota, ["program studi", "prodi"], 3);
+    var colJabatan = cariKolom_(headersAnggota, ["jabatan"], 4);
+    var colTgl = cariKolom_(headersAnggota, ["tanggal lahir", "tgl lahir"], 5);
+    var colKementerian = cariKolom_(headersAnggota, ["kementerian"], 6);
+    var colFoto = cariKolom_(headersAnggota, ["foto", "fotourl", "foto_url"], 9);
+
     var target = null;
 
     for (var i = 1; i < dataAnggota.length; i++) {
       var row = dataAnggota[i];
-      var rowNpm = row[0] ? row[0].toString().trim() : "";
-      var rowTgl = normalisasiTglLahir_(row[4], tz);
+      var rowNpm = row[colNpm] ? row[colNpm].toString().trim() : "";
+      var rowTgl = normalisasiTglLahir_(row[colTgl]);
 
       if (rowNpm === nim && rowTgl === targetTglTeks) {
-        var kementerian = row[5] ? row[5].toString().trim() : "";
-        var jabatan = row[3] ? row[3].toString().trim() : "Anggota";
-        var nama = row[1] ? row[1].toString().trim() : "";
-        var prodi = row[2] ? row[2].toString().trim() : "";
-        var rawFoto = row[6] ? row[6].toString().trim() : "";
+        var kementerian = row[colKementerian] ? row[colKementerian].toString().trim() : "";
+        var jabatan = row[colJabatan] ? row[colJabatan].toString().trim() : "Anggota";
+        var nama = row[colNama] ? row[colNama].toString().trim() : "";
+        var prodi = row[colProdi] ? row[colProdi].toString().trim() : "";
+        var rawFoto = row[colFoto] ? row[colFoto].toString().trim() : "";
         var fotoUrl = "";
-        if (rawFoto) {
+        if (rawFoto && rawFoto !== "#N/A") {
           fotoUrl = (rawFoto.indexOf("http") === 0 || rawFoto.indexOf("/") === 0)
             ? rawFoto
             : "/images/anggota/" + rawFoto;
         }
-
-        // Format tanggal lahir untuk respons (misal "16 Juni")
-        var tglLahirFormatted = tgl + " " + NAMA_BULAN[bln];
 
         target = {
           nim: rowNpm,
@@ -138,51 +142,36 @@ function doGet(e) {
           divisi: prodi,
           fotoUrl: fotoUrl,
           targetPoin: 100,
-          tglLahir: tglLahirFormatted
+          tglLahir: tgl + " " + NAMA_BULAN[bln]
         };
         break;
       }
     }
 
-    // Jika tidak ditemukan
     if (!target) {
       cache.put(kunci, String(gagal + 1), KUNCI_DETIK);
       return jsonOut_({ success: false, message: PESAN_GAGAL });
     }
 
-    // Berhasil: reset hitungan gagal
     cache.remove(kunci);
 
-    // 5. Ambil rincian kegiatan & akumulasi poin dari sheet "Poin"
-    // Kolom: [0] NIM/NPM | [1] Tanggal | [2] Kegiatan | [3] Kategori | [4] Poin | [5] Keterangan
+    // 5. Ambil total poin dari sheet "Poin"
+    // Mendukung format ringkas (NIM | Nama | ... | Poin Akhir) maupun format lama
     var dataPoin = sheetPoin.getDataRange().getValues();
-    var riwayat = [];
-    var total = 0;
+    var headersPoin = dataPoin[0] || [];
+    var colPoinNim = cariKolom_(headersPoin, ["nim", "npm"], 0);
+    var colPoinNilai = cariKolom_(headersPoin, ["poin akhir", "poin", "total poin"], 1);
 
+    var total = 0;
     for (var j = 1; j < dataPoin.length; j++) {
       var p = dataPoin[j];
-      var pNim = p[0] ? p[0].toString().trim() : "";
+      var pNim = p[colPoinNim] ? p[colPoinNim].toString().trim() : "";
       if (pNim !== nim) continue;
-
-      var nilai = Number(p[4]) || 0;
-      total += nilai;
-
-      riwayat.push({
-        tanggal: tanggalKeTeks_(p[1], tz),
-        kegiatan: p[2] ? p[2].toString().trim() : "-",
-        kategori: p[3] ? p[3].toString().trim() : "Umum",
-        poin: nilai,
-        keterangan: p[5] ? p[5].toString().trim() : "-"
-      });
+      total += Number(p[colPoinNilai]) || 0;
     }
 
-    // Urutkan rincian poin berdasarkan tanggal terbaru
-    riwayat.sort(function (a, b) {
-      return new Date(b.tanggal).getTime() - new Date(a.tanggal).getTime();
-    });
-
     target.totalPoin = total;
-    target.poin = riwayat;
+    target.poin = ambilRiwayatSync_(ssAnggota, target.kementerian, target.nama);
 
     return jsonOut_({ success: true, data: target });
 
@@ -193,4 +182,142 @@ function doGet(e) {
       message: "Terjadi kesalahan pada server. Coba lagi nanti."
     });
   }
+}
+
+function normNama_(s) {
+  return (s || "").toString().toLowerCase().replace(/[.,'"`\-]/g, " ").replace(/\s+/g, " ").trim();
+}
+
+function namaCocok_(a, b) {
+  var na = normNama_(a);
+  var nb = normNama_(b);
+  if (!na || !nb) return false;
+  return na === nb || na.indexOf(nb) === 0 || nb.indexOf(na) === 0;
+}
+
+function poinKeterlambatan_(status) {
+  var s = (status || "").toString().toLowerCase().trim();
+  if (!s || s === "-" || s.indexOf("#") === 0) return null;
+  if (s.indexOf("tidak hadir") !== -1) return -20;
+  if (s.indexOf(">30") !== -1 || s.indexOf("> 30") !== -1) return -15;
+  if (s.indexOf("15-30") !== -1 || s.indexOf("15 - 30") !== -1) return -10;
+  if (s.indexOf("<15") !== -1 || s.indexOf("< 15") !== -1) return -5;
+  return 0;
+}
+
+function ambilRiwayatSync_(ss, kementerian, nama) {
+  var riwayat = [];
+  var allTabs = [
+    "Sync_Kepemudaan",
+    "Sync_Kemenkeu",
+    "Sync_Kominfo",
+    "Sync_KMB",
+    "Sync_PSDM",
+    "Sync_ITJEN",
+    "Sync_PK"
+  ];
+
+  // Prioritaskan tab sesuai kementerian, lalu fallback ke semua tab lain (mis. Bendahara di Sync_Kemenkeu)
+  var k = (kementerian || "").toLowerCase();
+  var tabMap = [
+    { match: "kepemudaan", tab: "Sync_Kepemudaan" },
+    { match: "keuangan", tab: "Sync_Kemenkeu" },
+    { match: "kominfo", tab: "Sync_Kominfo" },
+    { match: "komunikasi", tab: "Sync_Kominfo" },
+    { match: "minat", tab: "Sync_KMB" },
+    { match: "psdm", tab: "Sync_PSDM" },
+    { match: "pengembangan sumber daya", tab: "Sync_PSDM" },
+    { match: "inspektorat", tab: "Sync_ITJEN" },
+    { match: "pendidikan", tab: "Sync_PK" }
+  ];
+
+  var orderedTabs = [];
+  for (var t = 0; t < tabMap.length; t++) {
+    if (k.indexOf(tabMap[t].match) !== -1 && orderedTabs.indexOf(tabMap[t].tab) === -1) {
+      orderedTabs.push(tabMap[t].tab);
+    }
+  }
+  for (var a = 0; a < allTabs.length; a++) {
+    if (orderedTabs.indexOf(allTabs[a]) === -1) {
+      orderedTabs.push(allTabs[a]);
+    }
+  }
+
+  for (var idx = 0; idx < orderedTabs.length; idx++) {
+    var sheetSync = ss.getSheetByName(orderedTabs[idx]);
+    if (!sheetSync) continue;
+
+    var vals = sheetSync.getDataRange().getValues();
+    if (!vals || vals.length < 2) continue;
+
+    var hdr0 = vals[0] || [];
+    var ketFound = false;
+    var jarFound = false;
+
+    // 1. Blok Keterlambatan (mulai kolom H / index 7)
+    var keterlambatanEnd = Math.min(hdr0.length, 17);
+    for (var c = 9; c < keterlambatanEnd; c++) {
+      var hText = (hdr0[c] || "").toString().toLowerCase().trim();
+      if (!hText || hText.indexOf("total") !== -1 || hText === "poin" || hText.indexOf("#") === 0) {
+        keterlambatanEnd = c;
+        break;
+      }
+    }
+    for (var r = 1; r < vals.length; r++) {
+      var row = vals[r];
+      if (!namaCocok_(row[7], nama)) continue;
+      ketFound = true;
+      for (var col = 9; col < keterlambatanEnd; col++) {
+        var agenda = (hdr0[col] || "").toString().trim();
+        if (!agenda || agenda === "...") continue;
+        var statusVal = row[col];
+        var pVal = poinKeterlambatan_(statusVal);
+        if (pVal !== null) {
+          riwayat.push({
+            tanggal: "-",
+            kegiatan: agenda,
+            kategori: "Keterlambatan",
+            poin: pVal,
+            keterangan: "Status: " + statusVal.toString().trim()
+          });
+        }
+      }
+      break;
+    }
+
+    // 2. Blok Jarkoman (mulai kolom S / index 18)
+    var jarkomanEnd = hdr0.length;
+    for (var jc = 21; jc < hdr0.length; jc++) {
+      var jh = (hdr0[jc] || "").toString().toLowerCase().trim();
+      if (jh.indexOf("total") !== -1 || jh.indexOf("#") === 0) {
+        jarkomanEnd = jc;
+        break;
+      }
+    }
+    for (var jr = 1; jr < vals.length; jr++) {
+      var jrow = vals[jr];
+      if (!namaCocok_(jrow[19], nama)) continue;
+      jarFound = true;
+      for (var jcol = 21; jcol < jarkomanEnd; jcol++) {
+        var jAgenda = (hdr0[jcol] || "").toString().trim();
+        if (!jAgenda) continue;
+        var jVal = jrow[jcol];
+        if (jVal === false || (typeof jVal === "string" && jVal.toUpperCase() === "FALSE")) {
+          riwayat.push({
+            tanggal: "-",
+            kegiatan: jAgenda,
+            kategori: "Jarkoman",
+            poin: -1,
+            keterangan: "Tidak react di kegiatan " + jAgenda
+          });
+        }
+      }
+      break;
+    }
+
+    // Jika anggota sudah ditemukan di tab ini, hentikan pencarian ke tab lain
+    if (ketFound || jarFound) break;
+  }
+
+  return riwayat;
 }

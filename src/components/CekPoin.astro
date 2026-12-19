@@ -229,23 +229,21 @@ const daftarBulan = [
             </div>
           </div>
 
-          <!-- Rincian Aktivitas Poin (Tabel & Timeline) -->
+          <!-- Rincian Riwayat Poin (Transparansi Pengurangan & Keaktifan) -->
           <div class="poin-history-card card-retro">
             <div class="history-header">
               <div class="history-title-box">
                 <RetroStars size={16} color="var(--navy)" />
-                <h4 class="history-title">RINCIAN KEGIATAN & PEROLEHAN POIN</h4>
+                <h4 class="history-title">RIWAYAT POIN & CATATAN KEAKTIFAN</h4>
               </div>
-              <span class="history-count" id="result-history-count">4 Kegiatan Tercatat</span>
+              <span class="history-count" id="result-history-count">0 Catatan</span>
             </div>
 
-            <!-- Tabel Responsif dengan scroll horizontal halus -->
             <div class="table-responsive">
               <table class="poin-table">
                 <thead>
                   <tr>
-                    <th scope="col">Tanggal</th>
-                    <th scope="col">Nama Kegiatan</th>
+                    <th scope="col">Agenda / Kegiatan</th>
                     <th scope="col">Kategori</th>
                     <th scope="col">Poin</th>
                     <th scope="col">Keterangan</th>
@@ -814,7 +812,7 @@ const daftarBulan = [
 
   .poin-table {
     width: 100%;
-    min-width: 520px;
+    min-width: 480px;
     border-collapse: collapse;
     font-size: clamp(0.75rem, 1.5vw, 0.825rem);
     text-align: left;
@@ -850,6 +848,19 @@ const daftarBulan = [
     padding: 2px 6px;
     border-radius: var(--radius-xs);
     border: 1px solid var(--status-active-border);
+    display: inline-block;
+    white-space: nowrap;
+  }
+
+  .poin-badge-sub {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 0.75rem;
+    color: #991b1b;
+    background-color: #fee2e2;
+    padding: 2px 6px;
+    border-radius: var(--radius-xs);
+    border: 1px solid #f87171;
     display: inline-block;
     white-space: nowrap;
   }
@@ -1063,22 +1074,26 @@ const daftarBulan = [
     if (elPercent) elPercent.textContent = `${percent}%`;
     if (elFill) elFill.style.width = `${percent}%`;
 
-    // Rincian Aktivitas Poin
+    // Riwayat Poin & Catatan Keaktifan
     const poinList = data.poin || [];
-    if (elCount) elCount.textContent = `${poinList.length} Kegiatan Tercatat`;
+    if (elCount) elCount.textContent = `${poinList.length} Catatan Tercatat`;
     if (elTbody) {
       if (poinList.length === 0) {
-        elTbody.innerHTML = `<tr><td colspan="5" style="text-align:center; padding: 18px; color: var(--navy-muted);">Belum ada kegiatan tercatat.</td></tr>`;
+        elTbody.innerHTML = `<tr><td colspan="4" style="text-align:center; padding: 18px; color: var(--navy-muted);">Tidak ada catatan pengurangan poin.</td></tr>`;
       } else {
-        elTbody.innerHTML = poinList.map(item => `
-          <tr>
-            <td style="white-space: nowrap; font-weight: 600;">${item.tanggal || '-'}</td>
-            <td><strong>${item.kegiatan}</strong></td>
-            <td><span class="table-category-pill">${item.kategori}</span></td>
-            <td><span class="poin-badge-add">+${item.poin}</span></td>
-            <td style="color: var(--navy-muted); font-size: 0.775rem;">${item.keterangan || '-'}</td>
-          </tr>
-        `).join('');
+        elTbody.innerHTML = poinList.map(item => {
+          const val = Number(item.poin) || 0;
+          const badgeClass = val < 0 ? 'poin-badge-sub' : 'poin-badge-add';
+          const badgeText = val > 0 ? `+${val}` : String(val);
+          return `
+            <tr>
+              <td><strong>${item.kegiatan || '-'}</strong></td>
+              <td><span class="table-category-pill">${item.kategori || 'Umum'}</span></td>
+              <td><span class="${badgeClass}">${badgeText}</span></td>
+              <td style="color: var(--navy-muted); font-size: 0.775rem;">${item.keterangan || '-'}</td>
+            </tr>
+          `;
+        }).join('');
       }
     }
 
